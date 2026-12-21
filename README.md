@@ -20,7 +20,7 @@ O conteúdo, os preços e os diagnósticos são fictícios. O orçamento é uma 
 
 Validar a URL HTTPS publicada, tema claro/escuro, scroll dos seis serviços, atualização da peça ativa, leituras, carregamento da cena 3D, diálogo de orçamento, foco/ESC, telas de 390 e 1440 px e ausência de erros de console. O código publicado não substitui a verificação visual final.
 
-QA automatizado do v2: 66/66 checks passaram em 1440 px e 390 px, incluindo os seis serviços, peça ativa e leitura, carregamento da cena 3D, ausência de fallback/overflow horizontal, vídeo de fundo, tema claro/escuro, diálogo de orçamento e fechamento com ESC. Os screenshots de QA ficaram fora do repo.
+QA automatizado do v2: 80/80 checks passaram em 1440 px e 390 px, incluindo os seis serviços, peça ativa e leitura, rótulo do estágio (carro / explosão), carregamento da cena 3D, ausência de fallback/overflow horizontal, vídeo de fundo, tema claro/escuro, diálogo de orçamento e fechamento com ESC. Os screenshots de QA ficaram fora do repo.
 
 ### QA do MEL & SER
 

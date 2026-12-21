@@ -202,6 +202,20 @@ const init = async () => {
   floor.receiveShadow = true;
   scene.add(floor);
 
+  const grid = new THREE.GridHelper(12, 12, 0x89CFF8, 0x2A3A42);
+  grid.name = 'mf-grid';
+  grid.position.y = -0.375;
+  if (Array.isArray(grid.material)) {
+    grid.material.forEach((material) => {
+      material.transparent = true;
+      material.opacity = 0.16;
+    });
+  } else {
+    grid.material.transparent = true;
+    grid.material.opacity = 0.16;
+  }
+  scene.add(grid);
+
   const manager = new THREE.LoadingManager();
   manager.onProgress = (_url, loaded, total) => updateLoader(loaded, total);
   const gltfLoader = new GLTFLoader(manager);
@@ -331,11 +345,11 @@ const animate = () => {
   const activeIndex = Math.round(activeCurrent);
   const showActive = activeIndex > 0;
   const carGhost = clamp((activeCurrent - 0.5) / 0.5, 0, 1);
-  const carX = lerp(1.2, -1.2, progress);
-  const carScale = lerp(1.18, 0.52, carGhost);
+  const carX = lerp(0, -1.6, progress);
+  const carScale = lerp(2.1, 0.8, carGhost);
   const carOpacity = lerp(1, 0.18, carGhost);
 
-  car.position.set(carX, 0, 0);
+  car.position.set(carX, 0.25, 0);
   car.scale.setScalar(carScale);
   car.rotation.y = -0.28 + Math.sin(progress * Math.PI * 1.4) * 0.055;
   setOpacity(car, carOpacity);
@@ -359,12 +373,12 @@ const animate = () => {
       model.rotation.y = lerp(model.rotation.y, config.rotation, reduceMotion.matches ? 1 : 0.06);
     }
 
-    const opacity = isActivePart ? 1 : index === activeIndex ? 0.35 : 0.1;
+    const opacity = activeIndex === 0 ? 0 : isActivePart ? 1 : 0.1;
     setOpacity(model, opacity);
   });
 
   const activeConfig = PARTS[ORDER[activeIndex]];
-  tempFocus.set(...(showActive ? activeConfig.focus : activeConfig.position));
+  tempFocus.set(...(showActive ? activeConfig.focus : [0, 0.38, 0]));
   cameraTarget.lerp(tempFocus, reduceMotion.matches ? 1 : 0.075);
 
   const baseDistance = coarsePointer.matches ? 18 : 13;

@@ -112,6 +112,7 @@
   const stageValue = document.querySelector('[data-stage-value]');
   const stageNote = document.querySelector('[data-stage-note]');
   const stageIndex = document.querySelector('[data-stage-index]');
+  const stageLive = document.querySelector('.stage__live');
 
   const setActiveChapter = (index) => {
     activeIndex = index;
@@ -126,6 +127,9 @@
     if (stageValue) stageValue.textContent = chapter.dataset.value || '';
     if (stageNote) stageNote.textContent = chapter.dataset.note || '';
     if (stageIndex) stageIndex.textContent = `${String(index + 1).padStart(2, '0')} / 06`;
+    if (stageLive) {
+      stageLive.innerHTML = `<i></i> ${index === 0 ? '3D / carro' : '3D / explodida'}`;
+    }
 
     document.dispatchEvent(new CustomEvent('mf:active', { detail: { index } }));
   };
