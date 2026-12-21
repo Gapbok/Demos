@@ -12,15 +12,15 @@ Site demo estático de confeitaria fictícia: hero 3D procedural em Three.js, co
 
 ## Motor Fluido — Mecânica multimarcas fictícia
 
-Site demo estático de uma mecânica multimarcas fictícia (Mitsubishi, Toyota e Honda, sem logos oficiais): tema líquido, carro central com visão explodida, seis serviços em scroll e leitura simulada por peça. Inclui tema claro/escuro e orçamento simulado sem backend. Arquivos: `docs/orcamento-multimarca/index.html`, `styles.css` e `script.js`. Publicado em https://gapbok.github.io/Demos/orcamento-multimarca/.
+Site demo estático de uma mecânica multimarcas fictícia (Mitsubishi, Toyota e Honda, sem logos oficiais): carro 3D em Three.js que percorre o eixo e entra em visão explodida, seis serviços em scroll, vídeos reais de oficina em fundo, leitura simulada por peça, tema claro/escuro e orçamento simulado sem backend. Arquivos: `docs/orcamento-multimarca/index.html`, `styles.css`, `script.js`, `main.js`, `models/`, `videos/`, `vendor/three/` e `posters/`. Publicado em https://gapbok.github.io/Demos/orcamento-multimarca/.
 
-O conteúdo, os preços e os diagnósticos são fictícios. O orçamento é uma simulação; nenhum dado é enviado.
+O conteúdo, os preços e os diagnósticos são fictícios. O orçamento é uma simulação; nenhum dado é enviado. Footage: Mixkit (licença livre). Modelos 3D: Mint (CC0). Tipografia: Google Fonts.
 
 ### QA do Motor Fluido
 
-Validar a URL HTTPS publicada, tema claro/escuro, scroll dos seis serviços, atualização da peça ativa, leituras, diálogo de orçamento, foco/ESC, telas de 390, 768 e 1440 px e ausência de erros de console. O código publicado não substitui a verificação visual final.
+Validar a URL HTTPS publicada, tema claro/escuro, scroll dos seis serviços, atualização da peça ativa, leituras, carregamento da cena 3D, diálogo de orçamento, foco/ESC, telas de 390 e 1440 px e ausência de erros de console. O código publicado não substitui a verificação visual final.
 
-QA automatizado do protótipo: 28/28 checks passaram em 1440 px e 390 px, incluindo os seis serviços, tema claro/escuro, diálogo de orçamento, ausência de overflow horizontal e nenhum erro de console. Os screenshots de QA ficaram fora do repo.
+QA automatizado do v2: 66/66 checks passaram em 1440 px e 390 px, incluindo os seis serviços, peça ativa e leitura, carregamento da cena 3D, ausência de fallback/overflow horizontal, vídeo de fundo, tema claro/escuro, diálogo de orçamento e fechamento com ESC. Os screenshots de QA ficaram fora do repo.
 
 ### QA do MEL & SER
 

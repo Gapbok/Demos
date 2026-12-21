@@ -3,9 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Demo fictícia de experiência premium para uma mecânica multimarcas: Mitsubishi, Toyota e Honda. Motor, arrefecimento, ar-condicionado, suspensão, elétrica e freios com visão explodida.">
-  <meta name="theme-color" content="#06090B">
-  <title>Motor Fluido · Mecânica multimarca</title>
+  <meta name="description" content="Demo fictícia de experiência premium para uma mecânica multimarcas: Mitsubishi, Toyota e Honda. Motor, arrefecimento, ar-condicionado, suspensão, elétrica e freios com visão 3D explodida.">
+  <meta name="theme-color" content="#070A0C">
+  <title>Motor Fluido · Mecânica multimarcas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
   <script>
     (() => {
       try {
@@ -17,11 +23,14 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css">
+
   <noscript>
     <style>
       .chapter,
       .chapter__copy { opacity: 1 !important; transform: none !important; }
+      .stage__loader { display: none !important; }
+      .stage__fallback { display: block !important; }
+      .stage__canvas { display: none !important; }
     </style>
   </noscript>
 </head>
@@ -41,7 +50,8 @@
 
     <nav class="nav" aria-label="Navegação principal">
       <a href="#servicos">Serviços</a>
-      <a href="#como-funciona">Como funciona</a>
+      <a href="#oficina">Oficina</a>
+      <a href="#marcas">Marcas</a>
       <a href="#orcamento">Orçamento</a>
     </nav>
 
@@ -58,361 +68,344 @@
   </header>
 
   <main id="conteudo">
-    <section class="hero">
-      <div class="hero__copy">
-        <p class="eyebrow">Demo fictícia · Gapbok · Mecânica multimarca</p>
-        <h1>Precisão em <em>movimento</em>.</h1>
-        <p class="hero__lede">Uma experiência para mostrar diagnóstico, cuidado e performance em Mitsubishi, Toyota e Honda. Sem jargão de sobra: cada serviço abre a parte do carro que importa.</p>
-        <div class="hero__actions">
-          <button class="btn btn--primary" type="button" data-quote>Pedir orçamento</button>
-          <a class="btn btn--ghost" href="#servicos">Explorar serviços</a>
-        </div>
-        <p class="hero__brands"><span>Marcas atendidas</span> Mitsubishi · Toyota · Honda</p>
+    <section class="hero" id="top">
+      <div class="hero__media" aria-hidden="true">
+        <video class="hero__video" autoplay muted loop playsinline preload="metadata" poster="posters/17130.jpg" data-video>
+          <source src="videos/17130-mechanic-engine.mp4" type="video/mp4">
+        </video>
+        <div class="hero__veil"></div>
       </div>
 
-      <div class="hero__stage">
-        <div class="hero__glow" aria-hidden="true"></div>
-        <svg class="hero-car" viewBox="0 0 1200 760" aria-hidden="true">
-          <defs>
-            <linearGradient id="heroBody" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#D9DEE1"/>
-              <stop offset=".38" stop-color="#8E999F"/>
-              <stop offset=".62" stop-color="#C9D0D4"/>
-              <stop offset="1" stop-color="#5E686E"/>
-            </linearGradient>
-            <linearGradient id="heroGlass" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#BFD6DE"/>
-              <stop offset="1" stop-color="#5E7480"/>
-            </linearGradient>
-            <linearGradient id="heroRim" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#E7EBED"/>
-              <stop offset="1" stop-color="#7D888E"/>
-            </linearGradient>
-          </defs>
-          <ellipse cx="600" cy="660" rx="380" ry="42" fill="#000" opacity=".38"/>
-          <path d="M210 430C210 390 250 365 320 352 430 340 455 250 535 228 610 238 690 248 745 292 790 335 860 352 905 360 920 400 905 435 880 468 850 492 790 498 740 486 340 486 270 482 220 455 210 430Z" fill="url(#heroBody)" stroke="#3F494F" stroke-width="2"/>
-          <path d="M430 342C452 260 522 238 592 248 652 258 692 294 722 342 700 365 450 365 430 342Z" fill="url(#heroGlass)" stroke="#4D606B" stroke-width="2"/>
-          <path d="M560 300V365" stroke="#4D606B" stroke-width="2"/>
-          <path d="M250 410C320 382 430 370 610 372 760 374 850 392 900 420" fill="none" stroke="#F4F7F8" stroke-width="7" stroke-linecap="round" opacity=".42"/>
-          <path d="M575 365V470" stroke="#394248" stroke-width="2"/>
-          <rect x="590" y="405" width="72" height="10" rx="5" fill="#E8ECEE" opacity=".65"/>
-          <g transform="translate(350 500)">
-            <circle r="92" fill="#080B0D"/>
-            <circle r="62" fill="url(#heroRim)"/>
-            <circle r="22" fill="#0B0F12"/>
-            <circle r="10" fill="#C9D0D4"/>
-          </g>
-          <g transform="translate(740 500)">
-            <circle r="92" fill="#080B0D"/>
-            <circle r="62" fill="url(#heroRim)"/>
-            <circle r="22" fill="#0B0F12"/>
-            <circle r="10" fill="#C9D0D4"/>
-          </g>
-          <path d="M884 398h38v20h-38z" fill="#FFE9A8" opacity=".9"/>
-          <path d="M228 402h-28v18h28z" fill="#FF8A5B" opacity=".9"/>
-        </svg>
-        <div class="hero__chips" aria-hidden="true">
-          <span>Diagnóstico</span>
-          <span>Multimarca</span>
-          <span>Precisão</span>
+      <div class="hero__inner">
+        <div class="hero__copy">
+          <p class="eyebrow">Demo fictícia · Gapbok · Mecânica multimarcas</p>
+          <h1>Precisão em <em>movimento</em>.</h1>
+          <p class="hero__lede">Uma experiência para mostrar diagnóstico, cuidado e performance em Mitsubishi, Toyota e Honda. Sem jargão de sobra: cada serviço abre a parte do carro que importa.</p>
+          <div class="hero__actions">
+            <button class="btn btn--primary" type="button" data-quote>Pedir orçamento</button>
+            <a class="btn btn--ghost" href="#servicos">Explorar serviços</a>
+          </div>
+          <p class="hero__brands"><span>Marcas atendidas</span> Mitsubishi · Toyota · Honda</p>
+        </div>
+
+        <div class="hero__aside" aria-hidden="true">
+          <div class="hero__index">
+            <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span>
+          </div>
+          <div class="hero__note">
+            <span class="status-dot"></span>
+            <p>Uma experiência de diagnóstico em 3D.<br>Role para abrir o carro.</p>
+          </div>
+          <div class="hero__spec">
+            <span>01 carro</span>
+            <span>06 peças</span>
+            <span>01 oficina</span>
+          </div>
         </div>
       </div>
 
       <div class="hero__scroll">Role para explorar <span aria-hidden="true">↓</span></div>
     </section>
 
-    <section class="how" id="como-funciona" aria-labelledby="como-funciona-title">
-      <h2 id="como-funciona-title" class="sr-only">Como funciona a experiência</h2>
-      <div class="how__step"><span>01</span><strong>Role</strong><p>A câmera e o carro seguem sua leitura.</p></div>
-      <div class="how__step"><span>02</span><strong>Explore</strong><p>Cada serviço separa a peça relevante e abre uma leitura.</p></div>
-      <div class="how__step"><span>03</span><strong>Orçamento</strong><p>Combine o serviço e peça seu orçamento.</p></div>
-    </section>
-
-    <section class="experience" id="servicos" data-service="motor" aria-labelledby="servicos-title">
-      <h2 id="servicos-title" class="sr-only">Serviços</h2>
-      <div class="experience__stage">
-        <div class="stage__wash" aria-hidden="true"></div>
-        <div class="stage__grid" aria-hidden="true"></div>
-        <div class="stage__scan" aria-hidden="true"></div>
-
-        <div class="stage__car">
-          <svg class="car-art" viewBox="0 0 1200 760" aria-hidden="true">
-            <defs>
-              <linearGradient id="bodyPaint" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#DCE1E3"/>
-                <stop offset=".32" stop-color="#98A3A9"/>
-                <stop offset=".58" stop-color="#C7CDD1"/>
-                <stop offset="1" stop-color="#5B656C"/>
-              </linearGradient>
-              <linearGradient id="glassPaint" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#BFD7DF"/>
-                <stop offset="1" stop-color="#5D737F"/>
-              </linearGradient>
-              <linearGradient id="metalPaint" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#F0F3F4"/>
-                <stop offset=".48" stop-color="#AAB4B9"/>
-                <stop offset="1" stop-color="#6D787E"/>
-              </linearGradient>
-              <linearGradient id="rimPaint" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#E9EDEF"/>
-                <stop offset="1" stop-color="#7B868C"/>
-              </linearGradient>
-              <linearGradient id="glowStroke" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="var(--session)"/>
-                <stop offset="1" stop-color="var(--session-soft)"/>
-              </linearGradient>
-            </defs>
-
-            <ellipse cx="600" cy="650" rx="380" ry="42" fill="#000" opacity=".42"/>
-
-            <g id="car-body">
-              <path d="M210 430C210 390 250 365 320 352 430 340 455 250 535 228 610 238 690 248 745 292 790 335 860 352 905 360 920 400 905 435 880 468 850 492 790 498 740 486 340 486 270 482 220 455 210 430Z" fill="url(#bodyPaint)" stroke="#3F494F" stroke-width="2"/>
-              <path d="M430 342C452 260 522 238 592 248 652 258 692 294 722 342 700 365 450 365 430 342Z" fill="url(#glassPaint)" stroke="#4D606B" stroke-width="2"/>
-              <path d="M560 300V365" stroke="#4D606B" stroke-width="2"/>
-              <path d="M250 410C320 382 430 370 610 372 760 374 850 392 900 420" fill="none" stroke="#F7FAFB" stroke-width="8" stroke-linecap="round" opacity=".38"/>
-              <path d="M575 365V470" stroke="#394248" stroke-width="2"/>
-              <rect x="590" y="405" width="72" height="10" rx="5" fill="#E8ECEE" opacity=".65"/>
-              <g transform="translate(350 500)">
-                <circle r="92" fill="#080B0D"/>
-                <circle r="62" fill="url(#rimPaint)"/>
-                <circle r="22" fill="#0B0F12"/>
-                <circle r="10" fill="#C9D0D4"/>
-              </g>
-              <g transform="translate(740 500)">
-                <circle r="92" fill="#080B0D"/>
-                <circle r="62" fill="url(#rimPaint)"/>
-                <circle r="22" fill="#0B0F12"/>
-                <circle r="10" fill="#C9D0D4"/>
-              </g>
-              <path d="M884 398h38v20h-38z" fill="#FFE9A8" opacity=".9"/>
-              <path d="M228 402h-28v18h28z" fill="#FF8A5B" opacity=".9"/>
-            </g>
-
-            <g class="car-part" data-service="motor">
-              <g transform="translate(500 120)">
-                <ellipse cx="0" cy="142" rx="190" ry="34" fill="#000" opacity=".35"/>
-                <rect x="-150" y="-100" width="300" height="210" rx="28" fill="url(#metalPaint)" stroke="#4D585E" stroke-width="2"/>
-                <rect x="-120" y="-70" width="240" height="140" rx="18" fill="#0C1216" opacity=".82"/>
-                <path d="M-150 10H150" stroke="#E7EBED" stroke-width="3" opacity=".55"/>
-                <path d="M-118 -58h236M-118 -26h236M-118 6h236M-118 38h236" stroke="#C9D0D4" stroke-width="2" opacity=".5"/>
-                <path d="M-160 -120V-190h120v-70M140 -120V-190h-120v-70" fill="none" stroke="url(#glowStroke)" stroke-width="5" stroke-linecap="round"/>
-              </g>
-            </g>
-
-            <g class="car-part" data-service="arrefecimento">
-              <g transform="translate(890 285)">
-                <ellipse cx="0" cy="165" rx="160" ry="30" fill="#000" opacity=".35"/>
-                <rect x="-105" y="-145" width="210" height="290" rx="22" fill="url(#metalPaint)" stroke="#4D585E" stroke-width="2"/>
-                <path d="M-82 -118v236M-52 -118v236M-22 -118v236M8 -118v236M38 -118v236M68 -118v236" stroke="#4B555B" stroke-width="3" opacity=".8"/>
-                <path d="M-105 -40h-95M-105 30h-95M-105 100h-95" fill="none" stroke="url(#glowStroke)" stroke-width="5" stroke-linecap="round"/>
-              </g>
-            </g>
-
-            <g class="car-part" data-service="hvac">
-              <g transform="translate(900 510)">
-                <ellipse cx="0" cy="130" rx="150" ry="28" fill="#000" opacity=".35"/>
-                <rect x="-120" y="-120" width="240" height="240" rx="24" fill="url(#metalPaint)" stroke="#4D585E" stroke-width="2"/>
-                <circle cx="0" cy="-10" r="58" fill="#0C1216" stroke="url(#glowStroke)" stroke-width="5"/>
-                <path d="M-120 70h240M-120 100h240" stroke="#C9D0D4" stroke-width="3" opacity=".5"/>
-              </g>
-            </g>
-
-            <g class="car-part" data-service="suspensao">
-              <g transform="translate(500 610)">
-                <ellipse cx="0" cy="80" rx="240" ry="28" fill="#000" opacity=".38"/>
-                <path d="M-250 20h500M-250 60h500" stroke="#7E8A90" stroke-width="6" stroke-linecap="round"/>
-                <path d="M-220 20v120M-140 20v120M140 20v120M220 20v120" stroke="#AEB8BD" stroke-width="8" stroke-linecap="round"/>
-                <rect x="-42" y="20" width="84" height="150" rx="18" fill="url(#metalPaint)" stroke="#4D585E" stroke-width="2"/>
-                <rect x="-22" y="44" width="44" height="104" rx="12" fill="#0C1216" stroke="url(#glowStroke)" stroke-width="4"/>
-                <path d="M-120 170h240" stroke="#080B0D" stroke-width="18" stroke-linecap="round"/>
-              </g>
-            </g>
-
-            <g class="car-part" data-service="eletrica">
-              <g transform="translate(240 260)">
-                <ellipse cx="0" cy="150" rx="170" ry="30" fill="#000" opacity=".35"/>
-                <rect x="-110" y="-100" width="220" height="200" rx="22" fill="url(#metalPaint)" stroke="#4D585E" stroke-width="2"/>
-                <rect x="-76" y="-60" width="152" height="120" rx="14" fill="#0C1216" stroke="url(#glowStroke)" stroke-width="4"/>
-                <circle cx="-42" cy="-18" r="22" fill="#F2C94C" opacity=".9"/>
-                <circle cx="42" cy="-18" r="22" fill="#F2C94C" opacity=".9"/>
-                <path d="M-110 -20h-80M110 -20h80" stroke="url(#glowStroke)" stroke-width="5" stroke-linecap="round"/>
-              </g>
-            </g>
-
-            <g class="car-part" data-service="freios">
-              <g transform="translate(810 600)">
-                <ellipse cx="0" cy="80" rx="170" ry="30" fill="#000" opacity=".4"/>
-                <circle r="112" fill="#0A0E11" stroke="url(#glowStroke)" stroke-width="8"/>
-                <circle r="74" fill="none" stroke="#8E999F" stroke-width="12"/>
-                <rect x="-44" y="-44" width="88" height="88" rx="18" fill="url(#metalPaint)" stroke="#4D585E" stroke-width="2"/>
-                <path d="M-112 0h224" stroke="#080B0D" stroke-width="18" stroke-linecap="round"/>
-              </g>
-            </g>
-          </svg>
+    <section class="manifesto" id="como-funciona" aria-labelledby="manifesto-title">
+      <div class="manifesto__inner">
+        <div class="manifesto__top">
+          <p class="eyebrow">Como funciona / 01</p>
+          <h2 id="manifesto-title">Role.<br><em>A máquina se abre.</em></h2>
+          <p class="manifesto__lede">Cada serviço não é um card genérico. É uma leitura de uma parte específica do carro, com uma medição simulada e um próximo passo claro.</p>
         </div>
 
-        <div class="stage__readout" aria-live="polite">
-          <p class="stage__label" id="stage-label">Motor / performance</p>
-          <p class="stage__value" id="stage-value">4.2 bar</p>
-          <p class="stage__note" id="stage-note">Pressão de óleo · simulado</p>
+        <ol class="steps">
+          <li><span class="steps__num">01</span><strong>Role</strong><p>A câmera e o carro seguem sua leitura. A peça relevante sai do conjunto e entra em foco.</p></li>
+          <li><span class="steps__num">02</span><strong>Leia</strong><p>Cada serviço abre um valor, um contexto e uma explicação em linguagem simples.</p></li>
+          <li><span class="steps__num">03</span><strong>Orçamento</strong><p>Combine o serviço e peça seu orçamento. No demo, o envio é simulado.</p></li>
+        </ol>
+
+        <div class="manifesto__foot">
+          <p>Mecânica multimarcas, com foco em diagnóstico e precificação.</p>
+          <p>Demo fictícia · sem logos oficiais · sem dados reais</p>
         </div>
-      </div>
-
-      <div class="chapters">
-        <article class="chapter" data-service="motor" data-label="Motor / performance" data-value="4.2 bar" data-note="Pressão de óleo · simulado">
-          <div class="chapter__copy">
-            <p class="eyebrow"><span>01</span> Motor</p>
-            <h2>Força com precisão.</h2>
-            <p>Diagnóstico de compressão, combustível e ignição. A leitura mostra onde o motor pede atenção antes de virar custo maior.</p>
-            <dl class="readout">
-              <div><dt>Pressão de óleo</dt><dd>4.2 bar</dd></div>
-              <div><dt>Temperatura</dt><dd>92°C</dd></div>
-              <div><dt>Fogo</dt><dd>4/4</dd></div>
-            </dl>
-            <button class="text-link" type="button" data-quote data-service="Motor">Pedir orçamento neste serviço</button>
-          </div>
-        </article>
-
-        <article class="chapter" data-service="arrefecimento" data-label="Arrefecimento / temperatura" data-value="88°C" data-note="Temperatura do líquido · simulado">
-          <div class="chapter__copy">
-            <p class="eyebrow"><span>02</span> Arrefecimento</p>
-            <h2>Controle térmico.</h2>
-            <p>Radiador, bomba, ventoinha e circuito. O calor é informação: a pressão e a temperatura mostram se o sistema está equilibrando ou degradando.</p>
-            <dl class="readout">
-              <div><dt>Temperatura</dt><dd>88°C</dd></div>
-              <div><dt>Pressão</dt><dd>1.1 bar</dd></div>
-              <div><dt>Ventoinha</dt><dd>0 / 1</dd></div>
-            </dl>
-            <button class="text-link" type="button" data-quote data-service="Arrefecimento">Pedir orçamento neste serviço</button>
-          </div>
-        </article>
-
-        <article class="chapter" data-service="hvac" data-label="Ar-condicionado / HVAC" data-value="12 bar" data-note="Pressão fria · simulado">
-          <div class="chapter__copy">
-            <p class="eyebrow"><span>03</span> Ar-condicionado</p>
-            <h2>Conforto sob medida.</h2>
-            <p>Condensador, compressor, evaporador e circuito. O ar-condicionado não é luxo: é conforto e segurança em dias de calor.</p>
-            <dl class="readout">
-              <div><dt>Pressão fria</dt><dd>12 bar</dd></div>
-              <div><dt>Pressão quente</dt><dd>18 bar</dd></div>
-              <div><dt>Vazão</dt><dd>40 l/min</dd></div>
-            </dl>
-            <button class="text-link" type="button" data-quote data-service="Ar-condicionado">Pedir orçamento neste serviço</button>
-          </div>
-        </article>
-
-        <article class="chapter" data-service="suspensao" data-label="Suspensão / direção" data-value="0.6 mm" data-note="Folga detectada · simulado">
-          <div class="chapter__copy">
-            <p class="eyebrow"><span>04</span> Suspensão</p>
-            <h2>Precisão em cada rolamento.</h2>
-            <p>Barras, amortecedores, buchas e direção. A suspensão conversa com o piso: a folga e o desgaste dizem muito sobre o conforto e o controle.</p>
-            <dl class="readout">
-              <div><dt>Folga</dt><dd>0.6 mm</dd></div>
-              <div><dt>Borracha</dt><dd>4 mm</dd></div>
-              <div><dt>Alinhamento</dt><dd>0.0°</dd></div>
-            </dl>
-            <button class="text-link" type="button" data-quote data-service="Suspensão">Pedir orçamento neste serviço</button>
-          </div>
-        </article>
-
-        <article class="chapter" data-service="eletrica" data-label="Elétrica / fracionamento" data-value="12.4 A" data-note="Carga de partida · simulado">
-          <div class="chapter__copy">
-            <p class="eyebrow"><span>05</span> Elétrica</p>
-            <h2>Energia com diagnóstico.</h2>
-            <p>Bateria, alternador, partida e fracionamento de carga. Fracionamento é a forma como a energia se distribui entre os sistemas; o diagnóstico mostra onde a carga está sendo usada.</p>
-            <dl class="readout">
-              <div><dt>Corrente</dt><dd>12.4 A</dd></div>
-              <div><dt>Voltagem</dt><dd>14.1 V</dd></div>
-              <div><dt>Carga</dt><dd>78%</dd></div>
-            </dl>
-            <button class="text-link" type="button" data-quote data-service="Elétrica">Pedir orçamento neste serviço</button>
-          </div>
-        </article>
-
-        <article class="chapter" data-service="freios" data-label="Freios / segurança" data-value="28 mm" data-note="Espessura do disco · simulado">
-          <div class="chapter__copy">
-            <p class="eyebrow"><span>06</span> Freios</p>
-            <h2>Segurança que se sente.</h2>
-            <p>Disco, pastilha, fluido e ABS. Freios não são só peças: são a diferença entre parar a tempo. A segurança começa na medição, não no susto.</p>
-            <dl class="readout">
-              <div><dt>Disco</dt><dd>28 mm</dd></div>
-              <div><dt>Pastilha</dt><dd>3 mm</dd></div>
-              <div><dt>ABS</dt><dd>Ativo</dd></div>
-            </dl>
-            <button class="text-link" type="button" data-quote data-service="Freios">Pedir orçamento neste serviço</button>
-          </div>
-        </article>
       </div>
     </section>
 
-    <section class="closing" id="orcamento">
-      <p class="eyebrow">Próximo passo</p>
-      <h2>Sua oficina também merece uma experiência assim.</h2>
-      <p class="closing__lede">Demo fictícia criada pela Gapbok para mostrar como um negócio pequeno pode apresentar seu serviço com precisão, clareza e design forte.</p>
-      <button class="btn btn--primary btn--large" type="button" data-quote>Pedir orçamento</button>
-      <p class="fine">Conteúdo, preços e diagnósticos são simulados. Nenhum dado real é enviado.</p>
+    <section class="experience" id="servicos" aria-labelledby="servicos-title">
+      <div class="experience__head">
+        <p class="eyebrow">Serviços / 02</p>
+        <h2 id="servicos-title">O carro, em peças.</h2>
+        <p>Seis serviços, uma visão 3D explodida. Role para a câmera escolher a peça; o carro muda de perspectiva e cada leitura é simulada.</p>
+      </div>
+
+      <div class="experience__layout">
+        <div class="experience__stage" data-3d-stage>
+          <div class="stage__bg" aria-hidden="true"></div>
+          <div class="stage__grid" aria-hidden="true"></div>
+          <div class="stage__canvas" data-3d-canvas></div>
+          <img class="stage__fallback" src="posters/car-fallback.jpg" alt="">
+
+          <div class="stage__loader" data-3d-loader>
+            <div class="stage__loader-inner">
+              <span class="stage__loader-kicker">Preparando o diagnóstico</span>
+              <div class="stage__loader-bar"><i data-3d-progress></i></div>
+              <span data-3d-status>0 / 7 peças</span>
+            </div>
+          </div>
+
+          <div class="stage__hud">
+            <span class="stage__live"><i></i> 3D / explodida</span>
+            <span class="stage__part-index" data-stage-index>01 / 06</span>
+          </div>
+
+          <div class="stage__readout" aria-live="polite">
+            <p class="stage__label" data-stage-label>Motor / performance</p>
+            <p class="stage__value" data-stage-value>4.2 bar</p>
+            <p class="stage__note" data-stage-note>Pressão de óleo · simulado</p>
+          </div>
+
+          <div class="stage__focus" aria-hidden="true"></div>
+          <div class="stage__hint">Role para explorar <span aria-hidden="true">→</span></div>
+        </div>
+
+        <div class="chapters">
+          <article class="chapter" data-service="motor" data-label="Motor / performance" data-value="4.2 bar" data-note="Pressão de óleo · simulado">
+            <div class="chapter__copy">
+              <p class="eyebrow"><span>01</span> Motor</p>
+              <h3>Força com precisão.</h3>
+              <p>Diagnóstico de compressão, combustível e ignição. A leitura mostra onde o motor pede atenção antes de virar custo maior.</p>
+              <dl class="readout">
+                <div><dt>Pressão de óleo</dt><dd>4.2 bar</dd></div>
+                <div><dt>Temperatura</dt><dd>92°C</dd></div>
+                <div><dt>Fogo</dt><dd>4/4</dd></div>
+              </dl>
+              <button class="text-link" type="button" data-quote data-service="motor">Pedir orçamento neste serviço</button>
+            </div>
+          </article>
+
+          <article class="chapter" data-service="arrefecimento" data-label="Arrefecimento / temperatura" data-value="88°C" data-note="Temperatura do líquido · simulado">
+            <div class="chapter__copy">
+              <p class="eyebrow"><span>02</span> Arrefecimento</p>
+              <h3>Controle térmico.</h3>
+              <p>Radiador, bomba, ventoinha e circuito. O calor é informação: a pressão e a temperatura mostram se o sistema está equilibrando ou degradando.</p>
+              <dl class="readout">
+                <div><dt>Temperatura</dt><dd>88°C</dd></div>
+                <div><dt>Pressão</dt><dd>1.1 bar</dd></div>
+                <div><dt>Ventoinha</dt><dd>0 / 1</dd></div>
+              </dl>
+              <button class="text-link" type="button" data-quote data-service="arrefecimento">Pedir orçamento neste serviço</button>
+            </div>
+          </article>
+
+          <article class="chapter" data-service="hvac" data-label="Ar-condicionado / HVAC" data-value="12 bar" data-note="Pressão fria · simulado">
+            <div class="chapter__copy">
+              <p class="eyebrow"><span>03</span> Ar-condicionado</p>
+              <h3>Conforto sob medida.</h3>
+              <p>Condensador, compressor, evaporador e circuito. O ar-condicionado não é luxo: é conforto e segurança em dias de calor.</p>
+              <dl class="readout">
+                <div><dt>Pressão fria</dt><dd>12 bar</dd></div>
+                <div><dt>Pressão quente</dt><dd>18 bar</dd></div>
+                <div><dt>Vazão</dt><dd>40 l/min</dd></div>
+              </dl>
+              <button class="text-link" type="button" data-quote data-service="hvac">Pedir orçamento neste serviço</button>
+            </div>
+          </article>
+
+          <article class="chapter" data-service="suspensao" data-label="Suspensão / direção" data-value="0.6 mm" data-note="Folga detectada · simulado">
+            <div class="chapter__copy">
+              <p class="eyebrow"><span>04</span> Suspensão</p>
+              <h3>Precisão em cada rolamento.</h3>
+              <p>Barras, amortecedores, buchas e direção. A suspensão conversa com o piso: a folga e o desgaste dizem muito sobre o conforto e o controle.</p>
+              <dl class="readout">
+                <div><dt>Folga</dt><dd>0.6 mm</dd></div>
+                <div><dt>Borracha</dt><dd>4 mm</dd></div>
+                <div><dt>Alinhamento</dt><dd>0.0°</dd></div>
+              </dl>
+              <button class="text-link" type="button" data-quote data-service="suspensao">Pedir orçamento neste serviço</button>
+            </div>
+          </article>
+
+          <article class="chapter" data-service="eletrica" data-label="Elétrica / fracionamento" data-value="12.4 A" data-note="Carga de partida · simulado">
+            <div class="chapter__copy">
+              <p class="eyebrow"><span>05</span> Elétrica</p>
+              <h3>Energia com diagnóstico.</h3>
+              <p>Bateria, alternador, partida e fracionamento de carga. Fracionamento é a forma como a energia se distribui entre os sistemas; o diagnóstico mostra onde a carga está sendo usada.</p>
+              <dl class="readout">
+                <div><dt>Corrente</dt><dd>12.4 A</dd></div>
+                <div><dt>Voltagem</dt><dd>14.1 V</dd></div>
+                <div><dt>Carga</dt><dd>78%</dd></div>
+              </dl>
+              <button class="text-link" type="button" data-quote data-service="eletrica">Pedir orçamento neste serviço</button>
+            </div>
+          </article>
+
+          <article class="chapter" data-service="freios" data-label="Freios / segurança" data-value="28 mm" data-note="Espessura do disco · simulado">
+            <div class="chapter__copy">
+              <p class="eyebrow"><span>06</span> Freios</p>
+              <h3>Segurança que se sente.</h3>
+              <p>Disco, pastilha, fluido e ABS. Freios não são só peças: são a diferença entre parar a tempo. A segurança começa na medição, não no susto.</p>
+              <dl class="readout">
+                <div><dt>Disco</dt><dd>28 mm</dd></div>
+                <div><dt>Pastilha</dt><dd>3 mm</dd></div>
+                <div><dt>ABS</dt><dd>Ativo</dd></div>
+              </dl>
+              <button class="text-link" type="button" data-quote data-service="freios">Pedir orçamento neste serviço</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="oficina" id="oficina" aria-labelledby="oficina-title">
+      <div class="oficina__media" aria-hidden="true">
+        <video autoplay muted loop playsinline preload="metadata" poster="posters/43098.jpg" data-video>
+          <source src="videos/43098-motorcycle-engine.mp4" type="video/mp4">
+        </video>
+        <div class="oficina__veil"></div>
+      </div>
+      <div class="oficina__inner">
+        <p class="eyebrow">Oficina / 03</p>
+        <h2 id="oficina-title">Precisão não é recado. É processo.</h2>
+        <p>Montagem, ajuste e verificação exigem mão firme e contexto. A oficina mostra o trabalho antes de ele virar resultado.</p>
+        <div class="oficina__meta">
+          <span>Mão-direita</span>
+          <span>Diagnóstico</span>
+          <span>Execução</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="marcas" id="marcas" aria-labelledby="marcas-title">
+      <div class="marcas__inner">
+        <p class="eyebrow">Multimarca / 04</p>
+        <h2 id="marcas-title">Três marcas, três lógicas.</h2>
+        <p class="marcas__lede">Mitsubishi, Toyota e Honda não pedem o mesmo atendimento. A marca muda o enfoque; o diagnóstico e a execução continuam sendo o mesmo padrão.</p>
+
+        <ul class="marcas__list">
+          <li>
+            <span>Mitsubishi</span>
+            <p>Eficiência e simplicidade. Um diagnóstico direto, sem rodeio, para entender o que o carro precisa.</p>
+          </li>
+          <li>
+            <span>Toyota</span>
+            <p>Confiabilidade e manutenção preventiva. O foco está no que preserva o desempenho ao longo do tempo.</p>
+          </li>
+          <li>
+            <span>Honda</span>
+            <p>Engenharia e versatilidade. Leitura precisa dos sistemas para responder ao uso e ao desgaste.</p>
+          </li>
+        </ul>
+
+        <p class="fine">Marcas citadas como exemplo. Sem logos oficiais e sem vínculo comercial.</p>
+      </div>
+    </section>
+
+    <section class="encerramento" id="orcamento" aria-labelledby="encerramento-title">
+      <div class="encerramento__media" aria-hidden="true">
+        <video autoplay muted loop playsinline preload="metadata" poster="posters/14063.jpg" data-video>
+          <source src="videos/14063-engine-repair-closeup.mp4" type="video/mp4">
+        </video>
+        <div class="encerramento__veil"></div>
+      </div>
+      <div class="encerramento__inner">
+        <p class="eyebrow">Próximo passo / 05</p>
+        <h2 id="encerramento-title">Sua oficina também merece precisão.</h2>
+        <p>Demo fictícia criada pela Gapbok para mostrar como um negócio pequeno pode apresentar seu serviço com clareza, atenção e design forte.</p>
+        <button class="btn btn--primary btn--large" type="button" data-quote>Pedir orçamento</button>
+        <p class="fine">Conteúdo, preços e diagnósticos são simulados. Nenhum dado real é enviado.</p>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Motor Fluido · Mecânica multimarca fictícia</p>
-    <p>Demo criada pela Gapbok para portfólio e capacidade de produção.</p>
+    <div class="site-footer__brand">
+      <strong>Motor Fluido</strong>
+      <p>Mecânica multimarcas fictícia · Demo de portfólio</p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Navegação de rodapé">
+      <a href="#servicos">Serviços</a>
+      <a href="#oficina">Oficina</a>
+      <a href="#marcas">Marcas</a>
+      <a href="#orcamento">Orçamento</a>
+    </nav>
+    <p class="site-footer__credit">Demo criada pela Gapbok · Footage: Mixkit · Modelos 3D: Mint (CC0)</p>
   </footer>
 
   <dialog class="quote-dialog" id="quote-dialog" aria-labelledby="quote-title">
-    <form class="quote-form" id="quote-form">
-      <div class="quote-form__head">
-        <div>
-          <p class="eyebrow">Orçamento simulado</p>
-          <h2 id="quote-title">Peça seu orçamento</h2>
+    <div class="quote-dialog__inner">
+      <button class="icon-button quote-dialog__close" id="quote-close" type="button" aria-label="Fechar orçamento">×</button>
+      <form class="quote-form" id="quote-form">
+        <div class="quote-form__head">
+          <div>
+            <p class="eyebrow">Orçamento simulado</p>
+            <h2 id="quote-title">Peça seu orçamento</h2>
+          </div>
+          <span class="quote-form__mark" aria-hidden="true">MF</span>
         </div>
-        <button class="icon-button" id="quote-close" type="button" aria-label="Fechar orçamento">×</button>
-      </div>
-      <p class="quote-form__note">No demo, nada é enviado. Preencha para testar o fluxo.</p>
 
-      <div class="field">
-        <label for="quote-service">Serviço</label>
-        <select id="quote-service" name="service" required>
-          <option value="Orçamento geral">Orçamento geral</option>
-          <option>Motor / performance</option>
-          <option>Arrefecimento / temperatura</option>
-          <option>Ar-condicionado / HVAC</option>
-          <option>Suspensão / direção</option>
-          <option>Elétrica / fracionamento</option>
-          <option>Freios / segurança</option>
-        </select>
-      </div>
+        <div class="quote-form__grid">
+          <aside class="quote-form__aside">
+            <h3>Um próximo passo claro.</h3>
+            <p>Conte o veículo e o serviço. No demo, nada é enviado; o fluxo é para você testar a experiência.</p>
+            <div class="quote-form__summary">
+              <span>Serviço</span>
+              <strong id="quote-summary">Orçamento geral</strong>
+            </div>
+            <p class="fine">Simulação estática. Nenhum dado é armazenado ou enviado.</p>
+          </aside>
 
-      <div class="field-row">
-        <div class="field">
-          <label for="quote-name">Nome</label>
-          <input id="quote-name" name="name" type="text" autocomplete="name" required>
+          <div class="quote-form__fields">
+            <div class="field">
+              <label for="quote-service">Serviço</label>
+              <select id="quote-service" name="service" required>
+                <option value="geral">Orçamento geral</option>
+                <option value="motor">Motor / performance</option>
+                <option value="arrefecimento">Arrefecimento / temperatura</option>
+                <option value="hvac">Ar-condicionado / HVAC</option>
+                <option value="suspensao">Suspensão / direção</option>
+                <option value="eletrica">Elétrica / fracionamento</option>
+                <option value="freios">Freios / segurança</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="quote-name">Nome</label>
+                <input id="quote-name" name="name" type="text" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="quote-phone">Telefone / WhatsApp</label>
+                <input id="quote-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="quote-vehicle">Veículo</label>
+              <input id="quote-vehicle" name="vehicle" type="text" placeholder="Marca, modelo e ano" autocomplete="off" required>
+            </div>
+
+            <div class="field">
+              <label for="quote-message">Mensagem</label>
+              <textarea id="quote-message" name="message" rows="3" placeholder="Conte o que você está sentindo ou precisa."></textarea>
+            </div>
+
+            <button class="btn btn--primary btn--large" type="submit">Solicitar orçamento</button>
+            <div class="form-success" id="form-success" role="status" hidden>
+              <strong>Solicitação simulada com sucesso.</strong>
+              <span>No demo, nenhum dado foi enviado.</span>
+            </div>
+          </div>
         </div>
-        <div class="field">
-          <label for="quote-phone">Telefone / WhatsApp</label>
-          <input id="quote-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="quote-vehicle">Veículo</label>
-        <input id="quote-vehicle" name="vehicle" type="text" placeholder="Marca, modelo e ano" autocomplete="off" required>
-      </div>
-
-      <div class="field">
-        <label for="quote-message">Mensagem</label>
-        <textarea id="quote-message" name="message" rows="3" placeholder="Conte o que você está sentindo ou precisa."></textarea>
-      </div>
-
-      <button class="btn btn--primary btn--large" type="submit">Solicitar orçamento</button>
-      <p class="fine">Simulação estática. Nenhum dado é armazenado ou enviado.</p>
-      <div class="form-success" id="form-success" role="status" hidden>
-        <strong>Solicitação simulada com sucesso.</strong>
-        <span>No demo, nenhum dado foi enviado.</span>
-      </div>
-    </form>
+      </form>
+    </div>
   </dialog>
 
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+  <script type="module" src="main.js"></script>
 </body>
 </html>

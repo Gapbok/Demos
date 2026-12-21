@@ -1,144 +1,165 @@
 (() => {
   const root = document.documentElement;
-  const toggle = document.getElementById('theme-toggle');
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
-  const storageKey = 'mf-theme';
+  const themeToggle = document.getElementById('theme-toggle');
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
 
-  const applyTheme = (theme) => {
-    root.dataset.theme = theme;
-    const isLight = theme === 'light';
-    if (toggle) {
-      toggle.setAttribute('aria-pressed', String(isLight));
-      toggle.setAttribute('aria-label', isLight ? 'Ativar tema escuro' : 'Ativar tema claro');
+  const currentTheme = () => (root.dataset.theme === 'light' ? 'light' : 'dark');
+
+  const applyTheme = (theme, persist = true) => {
+    root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+    if (themeToggle) themeToggle.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
+    if (metaTheme) metaTheme.setAttribute('content', root.dataset.theme === 'light' ? '#F2EEE4' : '#070A0C');
+    if (persist) {
+      try { localStorage.setItem('mf-theme', root.dataset.theme); } catch (error) { /* private mode */ }
     }
-    if (themeMeta) themeMeta.setAttribute('content', isLight ? '#F4F0E7' : '#06090B');
+    document.dispatchEvent(new CustomEvent('mf:theme', { detail: { theme: root.dataset.theme } }));
   };
 
-  const storedTheme = (() => {
-    try {
-      return localStorage.getItem(storageKey);
-    } catch (error) {
-      return null;
-    }
-  })();
+  applyTheme(currentTheme(), false);
 
-  applyTheme(storedTheme || root.dataset.theme || 'dark');
-
-  if (toggle) {
-    toggle.addEventListener('click', () => {
-      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-      applyTheme(next);
-      try {
-        localStorage.setItem(storageKey, next);
-      } catch (error) {
-        // A demo continua funcionando sem persistência.
-      }
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
     });
-  }
-
-  const experience = document.querySelector('.experience');
-  const chapters = Array.from(document.querySelectorAll('.chapter'));
-  const stageLabel = document.getElementById('stage-label');
-  const stageValue = document.getElementById('stage-value');
-  const stageNote = document.getElementById('stage-note');
-  const carParts = Array.from(document.querySelectorAll('.car-part'));
-
-  const serviceLabels = {
-    motor: 'Motor / performance',
-    arrefecimento: 'Arrefecimento / temperatura',
-    hvac: 'Ar-condicionado / HVAC',
-    suspensao: 'Suspensão / direção',
-    eletrica: 'Elétrica / fracionamento',
-    freios: 'Freios / segurança'
-  };
-
-  const setActiveService = (service) => {
-    if (!experience || !service) return;
-    experience.dataset.service = service;
-
-    chapters.forEach((chapter) => {
-      chapter.classList.toggle('is-active', chapter.dataset.service === service);
-    });
-
-    carParts.forEach((part) => {
-      part.classList.toggle('is-active', part.dataset.service === service);
-    });
-
-    const chapter = chapters.find((item) => item.dataset.service === service);
-    if (!chapter) return;
-
-    if (stageLabel) stageLabel.textContent = chapter.dataset.label || serviceLabels[service] || service;
-    if (stageValue) stageValue.textContent = chapter.dataset.value || '';
-    if (stageNote) stageNote.textContent = chapter.dataset.note || '';
-  };
-
-  if ('IntersectionObserver' in window && chapters.length) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) setActiveService(entry.target.dataset.service);
-      });
-    }, {
-      rootMargin: '-35% 0px -50% 0px',
-      threshold: 0
-    });
-
-    chapters.forEach((chapter) => observer.observe(chapter));
-  } else {
-    setActiveService('motor');
   }
 
   const dialog = document.getElementById('quote-dialog');
   const form = document.getElementById('quote-form');
-  const success = document.getElementById('form-success');
   const closeButton = document.getElementById('quote-close');
   const serviceSelect = document.getElementById('quote-service');
-  const quoteButtons = Array.from(document.querySelectorAll('[data-quote]'));
-  const serviceSelectMap = {
-    Motor: 'Motor / performance',
-    Arrefecimento: 'Arrefecimento / temperatura',
-    'Ar-condicionado': 'Ar-condicionado / HVAC',
-    Suspensão: 'Suspensão / direção',
-    Elétrica: 'Elétrica / fracionamento',
-    Freios: 'Freios / segurança'
-  };
+  const summary = document.getElementById('quote-summary');
+  const success = document.getElementById('form-success');
+  const submitButton = form ? form.querySelector('button[type="submit"]') : null;
+  const fine = form ? form.querySelector('.fine') : null;
 
-  const openDialog = (service) => {
+  const openQuote = (serviceKey) => {
     if (!dialog) return;
-    const mapped = serviceSelectMap[service];
-    if (serviceSelect && mapped) serviceSelect.value = mapped;
-    if (!dialog.open) dialog.showModal();
+
+    if (serviceKey && serviceSelect) {
+      const option = Array.from(serviceSelect.options).find((item) => item.value === serviceKey);
+      if (option) {
+        serviceSelect.value = serviceKey;
+        if (summary) summary.textContent = option.textContent;
+      }
+    }
+    if (summary && !serviceKey) summary.textContent = 'Orçamento geral';
+    if (success) success.hidden = true;
+    if (submitButton) submitButton.hidden = false;
+    if (fine) fine.hidden = false;
+
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+
+    window.setTimeout(() => serviceSelect?.focus({ preventScroll: true }), 40);
   };
 
-  quoteButtons.forEach((button) => {
-    button.addEventListener('click', (event) => {
-      event.preventDefault();
-      openDialog(button.dataset.service || 'Orçamento geral');
-    });
+  document.querySelectorAll('[data-quote]').forEach((button) => {
+    button.addEventListener('click', () => openQuote(button.dataset.service));
   });
 
-  if (closeButton && dialog) {
-    closeButton.addEventListener('click', () => dialog.close());
-  }
+  closeButton?.addEventListener('click', () => dialog.close());
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog?.addEventListener('close', () => {
+    if (success) success.hidden = true;
+    if (submitButton) submitButton.hidden = false;
+    if (fine) fine.hidden = false;
+  });
 
-  if (dialog) {
-    dialog.addEventListener('close', () => {
-      if (form) {
-        form.reset();
-        form.hidden = false;
-      }
-      if (success) success.hidden = true;
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    if (submitButton) submitButton.hidden = true;
+    if (fine) fine.hidden = true;
+    if (success) {
+      success.hidden = false;
+      success.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  });
+
+  const videos = Array.from(document.querySelectorAll('video[data-video]'));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if ('IntersectionObserver' in window) {
+    const videoObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target;
+        if (reduceMotion.matches) {
+          video.pause();
+          return;
+        }
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      });
+    }, { threshold: 0.2 });
+
+    videos.forEach((video) => {
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      videoObserver.observe(video);
     });
   }
 
-  if (form) {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-      }
-      form.hidden = true;
-      if (success) success.hidden = false;
+  if (reduceMotion.matches) videos.forEach((video) => video.pause());
+
+  const chapters = Array.from(document.querySelectorAll('.chapter'));
+  const stageLabel = document.querySelector('[data-stage-label]');
+  const stageValue = document.querySelector('[data-stage-value]');
+  const stageNote = document.querySelector('[data-stage-note]');
+  const stageIndex = document.querySelector('[data-stage-index]');
+
+  const setActiveChapter = (index) => {
+    activeIndex = index;
+    chapters.forEach((chapter, chapterIndex) => {
+      chapter.classList.toggle('is-active', chapterIndex === index);
     });
+
+    const chapter = chapters[index];
+    if (!chapter) return;
+
+    if (stageLabel) stageLabel.textContent = chapter.dataset.label || '';
+    if (stageValue) stageValue.textContent = chapter.dataset.value || '';
+    if (stageNote) stageNote.textContent = chapter.dataset.note || '';
+    if (stageIndex) stageIndex.textContent = `${String(index + 1).padStart(2, '0')} / 06`;
+
+    document.dispatchEvent(new CustomEvent('mf:active', { detail: { index } }));
+  };
+
+  let activeIndex = -1;
+  let scrollTicking = false;
+
+  const updateActiveFromScroll = () => {
+    if (!chapters.length) return;
+    const reference = window.innerHeight * 0.45;
+    let next = 0;
+
+    chapters.forEach((chapter, index) => {
+      const rect = chapter.getBoundingClientRect();
+      if (rect.top <= reference && rect.bottom >= reference) next = index;
+    });
+
+    if (next !== activeIndex) setActiveChapter(next);
+  };
+
+  const onScroll = () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      updateActiveFromScroll();
+      scrollTicking = false;
+    });
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  if (chapters.length) {
+    setActiveChapter(0);
+    updateActiveFromScroll();
   }
 })();
