@@ -12,7 +12,7 @@ Site demo estático de confeitaria fictícia: hero 3D procedural em Three.js, co
 
 ## Motor Fluido — Mecânica multimarcas fictícia
 
-Site demo estático de uma mecânica multimarcas fictícia (Mitsubishi, Toyota e Honda, sem logos oficiais): carro 3D em Three.js que percorre o eixo e entra em visão explodida, seis serviços em scroll, vídeos reais de oficina em fundo, leitura simulada por peça, tema claro/escuro e orçamento simulado sem backend. Arquivos: `docs/orcamento-multimarca/index.html`, `styles.css`, `script.js`, `main.js`, `models/`, `videos/`, `vendor/three/` e `posters/`. Publicado em https://gapbok.github.io/Demos/orcamento-multimarca/.
+Site demo estático de uma mecânica multimarcas fictícia (Mitsubishi, Toyota e Honda, sem logos oficiais): carro 3D em Three.js que percorre o eixo e entra em visão explodida, seis serviços em scroll, vídeos reais de oficina automotiva em fundo, leitura simulada por peça, tema claro/escuro e orçamento simulado sem backend. Arquivos: `docs/orcamento-multimarca/index.html`, `styles.css`, `script.js`, `main.js`, `models/`, `videos/`, `vendor/three/` e `posters/`. Publicado em https://gapbok.github.io/Demos/orcamento-multimarca/.
 
 O conteúdo, os preços e os diagnósticos são fictícios. O orçamento é uma simulação; nenhum dado é enviado. Footage: Mixkit (licença livre). Modelos 3D: Mint (CC0). Tipografia: Google Fonts.
 
