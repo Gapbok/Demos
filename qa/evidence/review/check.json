@@ -1,0 +1,100 @@
+{
+  "consoleErrors": [],
+  "data": {
+    "title": "Motor Fluido · Mecânica multimarcas",
+    "videos": [
+      {
+        "subject": "car",
+        "poster": "posters/65.jpg",
+        "currentSrc": "http://127.0.0.1:8002/videos/65-sports-car-engine.mp4",
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 1000
+        },
+        "parent": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 1000
+        },
+        "objectFit": "cover",
+        "currentTime": 1.15,
+        "paused": false,
+        "readyState": 4,
+        "loadedMetadata": true
+      },
+      {
+        "subject": "car",
+        "poster": "posters/4716.jpg",
+        "currentSrc": "http://127.0.0.1:8002/videos/4716-car-engine-repair.mp4",
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "rect": {
+          "x": 0,
+          "y": 7093.2,
+          "w": 1440,
+          "h": 920
+        },
+        "parent": {
+          "x": 0,
+          "y": 7093.2,
+          "w": 1440,
+          "h": 920
+        },
+        "objectFit": "cover",
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 4,
+        "loadedMetadata": true
+      },
+      {
+        "subject": "car",
+        "poster": "posters/35540.jpg",
+        "currentSrc": "http://127.0.0.1:8002/videos/35540-luxury-sports-car-720.mp4",
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "rect": {
+          "x": 0,
+          "y": 8834.4,
+          "w": 1440,
+          "h": 920
+        },
+        "parent": {
+          "x": 0,
+          "y": 8834.4,
+          "w": 1440,
+          "h": 920
+        },
+        "objectFit": "cover",
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 4,
+        "loadedMetadata": true
+      }
+    ],
+    "stage": {
+      "rect": {
+        "x": 60.5,
+        "y": 2586,
+        "w": 632.3,
+        "h": 858
+      },
+      "grid": 0,
+      "focus": 0,
+      "canvas": true,
+      "canvasRect": {
+        "x": 61.5,
+        "y": 2587,
+        "w": 630.3,
+        "h": 856
+      }
+    },
+    "bodyOverflowX": "hidden",
+    "docScrollWidth": 1440,
+    "innerWidth": 1440
+  }
+}

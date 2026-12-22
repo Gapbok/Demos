@@ -102,8 +102,6 @@ const applyTheme = (theme) => {
   const isLight = theme === 'light';
   scene.background.set(isLight ? 0xe9e2d4 : 0x070a0c);
   if (scene.fog) scene.fog.color.copy(scene.background);
-  const floor = scene.getObjectByName('mf-floor');
-  if (floor?.material) floor.material.color.set(isLight ? 0xd8d0c1 : 0x0b1012);
   const key = scene.getObjectByName('mf-key');
   const rim = scene.getObjectByName('mf-rim');
   const fill = scene.getObjectByName('mf-fill');
@@ -191,30 +189,6 @@ const init = async () => {
   const fill = new THREE.HemisphereLight(0xffffff, 0x111820, 1.3);
   fill.name = 'mf-fill';
   scene.add(fill);
-
-  const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(12, 64),
-    new THREE.MeshStandardMaterial({ color: 0x0b1012, roughness: 0.86, metalness: 0.02 })
-  );
-  floor.name = 'mf-floor';
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.38;
-  floor.receiveShadow = true;
-  scene.add(floor);
-
-  const grid = new THREE.GridHelper(12, 12, 0x89CFF8, 0x2A3A42);
-  grid.name = 'mf-grid';
-  grid.position.y = -0.375;
-  if (Array.isArray(grid.material)) {
-    grid.material.forEach((material) => {
-      material.transparent = true;
-      material.opacity = 0.16;
-    });
-  } else {
-    grid.material.transparent = true;
-    grid.material.opacity = 0.16;
-  }
-  scene.add(grid);
 
   const manager = new THREE.LoadingManager();
   manager.onProgress = (_url, loaded, total) => updateLoader(loaded, total);
@@ -347,7 +321,7 @@ const animate = () => {
   const carGhost = clamp((activeCurrent - 0.5) / 0.5, 0, 1);
   const carX = lerp(0, -1.6, progress);
   const carScale = lerp(2.1, 0.8, carGhost);
-  const carOpacity = lerp(1, 0.18, carGhost);
+  const carOpacity = lerp(1, 0.55, carGhost);
 
   car.position.set(carX, 0.25, 0);
   car.scale.setScalar(carScale);
