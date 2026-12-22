@@ -192,7 +192,8 @@ async function assetProbe(file) {
   await check('readback — GLB > 1.7 MB', async () => {
     const response = await fetch(new URL('models/widebody-supercar.glb', TARGET));
     assert(response.ok, `HTTP ${response.status}`);
-    const size = Number((await response.headers.get('content-length')) || 0);
+    const buffer = await response.arrayBuffer();
+    const size = buffer.byteLength;
     assert(size > 1700000, `GLB too small: ${size}`);
     return `${size} bytes`;
   });
