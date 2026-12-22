@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const stage = document.querySelector('[data-3d-stage]');
 const canvasHost = document.querySelector('[data-3d-canvas]');
+const haloEl = document.querySelector('[data-stage-halo]');
 const loaderEl = document.querySelector('[data-3d-loader]');
 const progressEl = document.querySelector('[data-3d-progress]');
 const statusEl = document.querySelector('[data-3d-status]');
@@ -68,6 +69,10 @@ let scene;
 let camera;
 let car;
 let parts = new Map();
+let shells = new Map();
+let focusLight;
+let particles;
+let particleMaterial;
 let activeTarget = 0;
 let progressTarget = 0;
 let progressCurrent = 0;
@@ -77,11 +82,13 @@ let loading = false;
 const clock = new THREE.Clock();
 const tempPosition = new THREE.Vector3();
 const tempFocus = new THREE.Vector3();
+const haloPoint = new THREE.Vector3();
 const cameraTarget = new THREE.Vector3();
 const cameraPosition = new THREE.Vector3();
 
 const setOpacity = (root, opacity) => {
   root.traverse((object) => {
+    if (object.name === 'mf-shell') return;
     if (!object.isMesh) return;
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     materials.forEach((material) => {
@@ -97,6 +104,74 @@ const setOpacity = (root, opacity) => {
   });
 };
 
+const setHighlight = (root, active, color) => {
+  root.traverse((object) => {
+    if (object.name === 'mf-shell') return;
+    if (!object.isMesh) return;
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    materials.forEach((material) => {
+      if (!material || !material.emissive) return;
+      if (active) {
+        material.emissive.copy(color);
+        material.emissiveIntensity = 0.62;
+      } else {
+        material.emissive.copy(material.userData.baseEmissive || new THREE.Color(0x000000));
+        material.emissiveIntensity = material.userData.baseEmissiveIntensity ?? 0;
+      }
+    });
+  });
+};
+
+const makeGlowTexture = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, 'rgba(255,255,255,1)');
+  gradient.addColorStop(0.22, 'rgba(255,255,255,.62)');
+  gradient.addColorStop(1, 'rgba(255,255,255,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(canvas);
+};
+
+const makeShell = (model, color) => {
+  const shell = new THREE.Group();
+  shell.name = 'mf-shell';
+  shell.visible = false;
+
+  model.traverse((object) => {
+    if (!object.isMesh) return;
+    const clone = object.clone();
+    const source = clone.material;
+    if (Array.isArray(source)) {
+      clone.material = source.map((material) => material ? new THREE.MeshBasicMaterial({
+        color,
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.34,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }) : null);
+    } else if (source) {
+      clone.material = new THREE.MeshBasicMaterial({
+        color,
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.34,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+    }
+    const factor = 1.035;
+    clone.scale.set(clone.scale.x * factor, clone.scale.y * factor, clone.scale.z * factor);
+    shell.add(clone);
+  });
+
+  return shell;
+};
+
 const applyTheme = (theme) => {
   if (!scene || !renderer) return;
   const isLight = theme === 'light';
@@ -108,6 +183,19 @@ const applyTheme = (theme) => {
   if (key) key.intensity = isLight ? 3.2 : 4.4;
   if (rim) rim.intensity = isLight ? 1.8 : 2.8;
   if (fill) fill.intensity = isLight ? 2.0 : 1.3;
+  const accent = isLight ? 0x0b6f5c : 0xc9fff1;
+  shells.forEach((shell) => {
+    shell.traverse((object) => {
+      if (!object.isMesh || !object.material) return;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.forEach((material) => {
+        if (!material) return;
+        material.color.set(accent);
+        material.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
+        material.needsUpdate = true;
+      });
+    });
+  });
   renderer.toneMappingExposure = isLight ? 1.05 : 1.15;
 };
 
@@ -190,6 +278,37 @@ const init = async () => {
   fill.name = 'mf-fill';
   scene.add(fill);
 
+  focusLight = new THREE.PointLight(0xc9fff1, 0, 9, 2);
+  focusLight.name = 'mf-focus';
+  scene.add(focusLight);
+
+  const glowTexture = makeGlowTexture();
+  const particleCount = 64;
+  const particlePositions = new Float32Array(particleCount * 3);
+  for (let index = 0; index < particleCount; index += 1) {
+    const radius = 1.4 + Math.random() * 2.2;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    particlePositions[index * 3] = radius * Math.sin(phi) * Math.cos(theta);
+    particlePositions[index * 3 + 1] = radius * Math.cos(phi);
+    particlePositions[index * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+  }
+  const particleGeometry = new THREE.BufferGeometry();
+  particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+  particleMaterial = new THREE.PointsMaterial({
+    color: 0xc9fff1,
+    size: 0.055,
+    map: glowTexture,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true
+  });
+  particles = new THREE.Points(particleGeometry, particleMaterial);
+  particles.visible = false;
+  scene.add(particles);
+
   const manager = new THREE.LoadingManager();
   manager.onProgress = (_url, loaded, total) => updateLoader(loaded, total);
   const gltfLoader = new GLTFLoader(manager);
@@ -226,12 +345,24 @@ const init = async () => {
     model.rotation.y = config.rotation;
     model.traverse((object) => {
       if (!object.isMesh) return;
+      const cloneMaterial = (material) => {
+        if (!material) return material;
+        const cloned = material.clone();
+        cloned.userData.baseEmissive = cloned.emissive ? cloned.emissive.clone() : new THREE.Color(0x000000);
+        cloned.userData.baseEmissiveIntensity = cloned.emissiveIntensity ?? 0;
+        return cloned;
+      };
+      object.material = Array.isArray(object.material) ? object.material.map(cloneMaterial) : cloneMaterial(object.material);
       object.castShadow = true;
       object.receiveShadow = true;
-      if (object.material) {
-        object.material.envMapIntensity = 1.05;
-      }
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.forEach((material) => {
+        if (material) material.envMapIntensity = 1.05;
+      });
     });
+    const shell = makeShell(model, 0xc9fff1);
+    shells.set(key, shell);
+    model.add(shell);
     scene.add(model);
     parts.set(key, model);
   });
@@ -317,11 +448,11 @@ const animate = () => {
 
   const progress = clamp(progressCurrent, 0, 1);
   const activeIndex = Math.round(activeCurrent);
-  const showActive = activeIndex > 0;
-  const carGhost = clamp((activeCurrent - 0.5) / 0.5, 0, 1);
+  const showActive = activeIndex >= 0;
+  const carGhost = 1;
   const carX = lerp(0, -1.6, progress);
   const carScale = lerp(2.1, 0.8, carGhost);
-  const carOpacity = lerp(1, 0.55, carGhost);
+  const carOpacity = lerp(1, document.documentElement.dataset.theme === 'light' ? 0.38 : 0.22, carGhost);
 
   car.position.set(carX, 0.25, 0);
   car.scale.setScalar(carScale);
@@ -333,13 +464,13 @@ const animate = () => {
     const config = PARTS[key];
     if (!model) return;
 
-    const isActivePart = showActive && index === activeIndex;
+    const isActivePart = index === activeIndex;
     const target = isActivePart ? config.focus : config.position;
     tempPosition.set(...target);
     tempFocus.set(...config.position);
 
     model.position.lerp(tempPosition, reduceMotion.matches ? 1 : 0.12);
-    model.scale.setScalar(lerp(model.scale.x, isActivePart ? 1.1 : config.scale, reduceMotion.matches ? 1 : 0.12));
+    model.scale.setScalar(lerp(model.scale.x, isActivePart ? 1.12 : config.scale, reduceMotion.matches ? 1 : 0.12));
 
     if (isActivePart) {
       model.rotation.y = lerp(model.rotation.y, config.rotation + 0.08, reduceMotion.matches ? 1 : 0.06);
@@ -347,8 +478,11 @@ const animate = () => {
       model.rotation.y = lerp(model.rotation.y, config.rotation, reduceMotion.matches ? 1 : 0.06);
     }
 
-    const opacity = activeIndex === 0 ? 0 : isActivePart ? 1 : 0.1;
+    const opacity = isActivePart ? 1 : 0.08;
     setOpacity(model, opacity);
+    setHighlight(model, isActivePart, document.documentElement.dataset.theme === 'light' ? 0x0b6f5c : 0xc9fff1);
+    const shell = shells.get(key);
+    if (shell) shell.visible = isActivePart;
   });
 
   const activeConfig = PARTS[ORDER[activeIndex]];
@@ -356,7 +490,7 @@ const animate = () => {
   cameraTarget.lerp(tempFocus, reduceMotion.matches ? 1 : 0.075);
 
   const baseDistance = coarsePointer.matches ? 18 : 13;
-  const activeDistance = coarsePointer.matches ? 23 : 19;
+  const activeDistance = coarsePointer.matches ? 24 : 20.5;
   if (showActive) {
     cameraPosition.set(
       activeConfig.focus[0],
@@ -368,6 +502,28 @@ const animate = () => {
   }
   camera.position.lerp(cameraPosition, reduceMotion.matches ? 1 : 0.08);
   camera.lookAt(cameraTarget);
+
+  if (haloEl) {
+    haloPoint.copy(tempFocus).project(camera);
+    const x = (haloPoint.x * 0.5 + 0.5) * (stage.clientWidth || 1);
+    const y = (-haloPoint.y * 0.5 + 0.5) * (stage.clientHeight || 1);
+    haloEl.style.setProperty('--halo-x', `${x}px`);
+    haloEl.style.setProperty('--halo-y', `${y}px`);
+  }
+  stage.classList.toggle('is-focused', showActive);
+
+  if (focusLight) {
+    focusLight.position.copy(tempFocus);
+    focusLight.color.set(document.documentElement.dataset.theme === 'light' ? 0x0b6f5c : 0xc9fff1);
+    focusLight.intensity = lerp(focusLight.intensity, showActive ? 5 : 0, reduceMotion.matches ? 1 : 0.12);
+  }
+
+  if (particles && particleMaterial) {
+    particles.position.copy(tempFocus);
+    particles.visible = showActive;
+    particleMaterial.opacity = lerp(particleMaterial.opacity, showActive ? 0.5 : 0, reduceMotion.matches ? 1 : 0.12);
+    if (showActive && !reduceMotion.matches) particles.rotation.y += delta * 0.12;
+  }
 
   renderer.render(scene, camera);
 };

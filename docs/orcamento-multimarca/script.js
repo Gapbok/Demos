@@ -128,7 +128,7 @@
     if (stageNote) stageNote.textContent = chapter.dataset.note || '';
     if (stageIndex) stageIndex.textContent = `${String(index + 1).padStart(2, '0')} / 06`;
     if (stageLive) {
-      stageLive.innerHTML = `<i></i> ${index === 0 ? '3D / carro' : '3D / explodida'}`;
+      stageLive.innerHTML = '<i></i> 3D / explodida';
     }
 
     document.dispatchEvent(new CustomEvent('mf:active', { detail: { index } }));
