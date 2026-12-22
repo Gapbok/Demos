@@ -1,0 +1,204 @@
+{
+  "target": "https://gapbok.github.io/Demos/orcamento-multimarca/index.html?v=rework-2",
+  "timestamp": "2026-12-22T10:31:55.956Z",
+  "passed": 39,
+  "total": 39,
+  "failed": 0,
+  "results": [
+    {
+      "name": "readback — HTML carrega com 200",
+      "pass": true,
+      "detail": "text/html; charset=utf-8"
+    },
+    {
+      "name": "readback — vídeos atuais presentes, antigos ausentes",
+      "pass": true,
+      "detail": "videos/65-sports-car-engine.mp4 | videos/4716-car-engine-repair.mp4 | videos/35540-luxury-sports-car-720.mp4"
+    },
+    {
+      "name": "readback — 3 vídeos com data-subject=\"car\"",
+      "pass": true,
+      "detail": "3 occurrences"
+    },
+    {
+      "name": "readback — sem moto/motorcycle no HTML",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "readback — CSS sem grade/mira/scale de vídeo",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "readback — JS sem chão/grid e com carro em 0.55",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "readback — GLB > 1.7 MB",
+      "pass": true,
+      "detail": "1770180 bytes"
+    },
+    {
+      "name": "desktop — sem erros de console/página/requisição",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "desktop — 3 vídeos, todos carro, esperados",
+      "pass": true,
+      "detail": "65-sports-car-engine.mp4 | 4716-car-engine-repair.mp4 | 35540-luxury-sports-car-720.mp4"
+    },
+    {
+      "name": "desktop — vídeos 1280x720 e prontos",
+      "pass": true,
+      "detail": "3 videos ready"
+    },
+    {
+      "name": "desktop — vídeos encaixados exatamente no pai (object-fit cover)",
+      "pass": true,
+      "detail": "3 videos fit"
+    },
+    {
+      "name": "desktop — hero tocando e sem barras pretas de layout",
+      "pass": true,
+      "detail": "currentTime 1.52s"
+    },
+    {
+      "name": "desktop — estação 3D sem chão/grid/mira e com canvas",
+      "pass": true,
+      "detail": "status=7 / 7 peças"
+    },
+    {
+      "name": "desktop — canvas dentro da estação e sem overflow de página",
+      "pass": true,
+      "detail": "docScrollWidth=1440 innerWidth=1440"
+    },
+    {
+      "name": "desktop — nenhum container principal transbordando",
+      "pass": true,
+      "detail": "no container overflow"
+    },
+    {
+      "name": "desktop — copy de cliente sem linguagem de demo/portfólio",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "desktop — serviços e dados esperados",
+      "pass": true,
+      "detail": "6 services"
+    },
+    {
+      "name": "desktop — diálogo de orçamento abre e não faz POST",
+      "pass": true,
+      "detail": "dialog opens/closes, no POST"
+    },
+    {
+      "name": "desktop — tema alterna e persiste",
+      "pass": true,
+      "detail": "dark -> light -> light"
+    },
+    {
+      "name": "desktop — leitura de vídeos via ffprobe",
+      "pass": true,
+      "detail": "3 videos 1280x720"
+    },
+    {
+      "name": "desktop — posters 1280x720",
+      "pass": true,
+      "detail": "3 posters 1280x720"
+    },
+    {
+      "name": "responsive 1440x1000 — sem overflow de página/container",
+      "pass": true,
+      "detail": "no overflow"
+    },
+    {
+      "name": "responsive 1440x1000 — vídeos encaixados",
+      "pass": true,
+      "detail": "all videos fit"
+    },
+    {
+      "name": "responsive 1440x1000 — estação 3D com canvas e sem grid/mira",
+      "pass": true,
+      "detail": "stage ok"
+    },
+    {
+      "name": "responsive 1024x768 — sem overflow de página/container",
+      "pass": true,
+      "detail": "no overflow"
+    },
+    {
+      "name": "responsive 1024x768 — vídeos encaixados",
+      "pass": true,
+      "detail": "all videos fit"
+    },
+    {
+      "name": "responsive 1024x768 — estação 3D com canvas e sem grid/mira",
+      "pass": true,
+      "detail": "stage ok"
+    },
+    {
+      "name": "responsive 768x1024 — sem overflow de página/container",
+      "pass": true,
+      "detail": "no overflow"
+    },
+    {
+      "name": "responsive 768x1024 — vídeos encaixados",
+      "pass": true,
+      "detail": "all videos fit"
+    },
+    {
+      "name": "responsive 768x1024 — estação 3D com canvas e sem grid/mira",
+      "pass": true,
+      "detail": "stage ok"
+    },
+    {
+      "name": "responsive 320x720 — sem overflow de página/container",
+      "pass": true,
+      "detail": "no overflow"
+    },
+    {
+      "name": "responsive 320x720 — vídeos encaixados",
+      "pass": true,
+      "detail": "all videos fit"
+    },
+    {
+      "name": "responsive 320x720 — estação 3D com canvas e sem grid/mira",
+      "pass": true,
+      "detail": "stage ok"
+    },
+    {
+      "name": "responsive 320x720 — texto legível (>=16px)",
+      "pass": true,
+      "detail": "lede 16px, body 16/16/16/16px"
+    },
+    {
+      "name": "reduced — vídeo do hero preparado e sem erro",
+      "pass": true,
+      "detail": "paused=true readyState=4"
+    },
+    {
+      "name": "reduced — estação 3D estática e sem grid/mira",
+      "pass": true,
+      "detail": "static stage ok"
+    },
+    {
+      "name": "reduced — sem erros de console/página/requisição",
+      "pass": true,
+      "detail": "clean (metadata GETs de vídeo tolerados)"
+    },
+    {
+      "name": "no-js — conteúdo principal visível",
+      "pass": true,
+      "detail": "content present"
+    },
+    {
+      "name": "no-js — fallback de imagem da estação presente",
+      "pass": true,
+      "detail": "posters/car-fallback.jpg"
+    }
+  ]
+}
