@@ -2,7 +2,8 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const OUT = path.join(__dirname, 'evidence/review');
+const OUT = process.env.OUT || path.join(__dirname, 'evidence/review');
+const TARGET = process.env.TARGET || 'http://127.0.0.1:8002/index.html';
 fs.mkdirSync(OUT, { recursive: true });
 
 (async () => {
@@ -12,7 +13,7 @@ fs.mkdirSync(OUT, { recursive: true });
   page.on('console', (msg) => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
   page.on('pageerror', (err) => consoleErrors.push(String(err)));
 
-  await page.goto('http://127.0.0.1:8002/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.goto(TARGET, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForSelector('[data-3d-loader].is-ready', { timeout: 20000 }).catch(() => {});
   await page.waitForTimeout(2500);
 
