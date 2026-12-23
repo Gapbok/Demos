@@ -22,8 +22,152 @@
           "h": 1000
         },
         "objectFit": "cover",
-        "currentTime": 7,
+        "currentTime": 2.3,
         "paused": false,
+        "readyState": 4,
+        "loadedMetadata": true
+      },
+      {
+        "subject": "car",
+        "poster": "posters/24193.jpg",
+        "currentSrc": "http://127.0.0.1:8002/videos/24193.mp4",
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "rect": {
+          "x": 72,
+          "y": 2572.2,
+          "w": 642.6,
+          "h": 780
+        },
+        "parent": {
+          "x": 72,
+          "y": 2572.2,
+          "w": 642.6,
+          "h": 780
+        },
+        "objectFit": "cover",
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 4,
+        "loadedMetadata": true
+      },
+      {
+        "subject": "car",
+        "poster": "posters/15056.jpg",
+        "currentSrc": "http://127.0.0.1:8002/videos/15056.mp4",
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "rect": {
+          "x": 786.6,
+          "y": 3493,
+          "w": 581.4,
+          "h": 780
+        },
+        "parent": {
+          "x": 786.6,
+          "y": 3493,
+          "w": 581.4,
+          "h": 780
+        },
+        "objectFit": "cover",
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 4,
+        "loadedMetadata": true
+      },
+      {
+        "subject": "car",
+        "poster": "posters/24815.jpg",
+        "currentSrc": "http://127.0.0.1:8002/videos/24815.mp4",
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "rect": {
+          "x": 72,
+          "y": 4413.8,
+          "w": 642.6,
+          "h": 780
+        },
+        "parent": {
+          "x": 72,
+          "y": 4413.8,
+          "w": 642.6,
+          "h": 780
+        },
+        "objectFit": "cover",
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 4,
+        "loadedMetadata": true
+      },
+      {
+        "subject": "car",
+        "poster": "posters/33324.jpg",
+        "currentSrc": "http://127.0.0.1:8002/videos/33324.mp4",
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "rect": {
+          "x": 786.6,
+          "y": 5334.6,
+          "w": 581.4,
+          "h": 780
+        },
+        "parent": {
+          "x": 786.6,
+          "y": 5334.6,
+          "w": 581.4,
+          "h": 780
+        },
+        "objectFit": "cover",
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 4,
+        "loadedMetadata": true
+      },
+      {
+        "subject": "car",
+        "poster": "posters/4716.jpg",
+        "currentSrc": "http://127.0.0.1:8002/videos/4716-car-engine-repair.mp4",
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "rect": {
+          "x": 72,
+          "y": 6255.4,
+          "w": 642.6,
+          "h": 780
+        },
+        "parent": {
+          "x": 72,
+          "y": 6255.4,
+          "w": 642.6,
+          "h": 780
+        },
+        "objectFit": "cover",
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 4,
+        "loadedMetadata": true
+      },
+      {
+        "subject": "car",
+        "poster": "posters/65.jpg",
+        "currentSrc": "http://127.0.0.1:8002/videos/65-sports-car-engine.mp4",
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "rect": {
+          "x": 786.6,
+          "y": 7176.2,
+          "w": 581.4,
+          "h": 780
+        },
+        "parent": {
+          "x": 786.6,
+          "y": 7176.2,
+          "w": 581.4,
+          "h": 780
+        },
+        "objectFit": "cover",
+        "currentTime": 0,
+        "paused": true,
         "readyState": 4,
         "loadedMetadata": true
       },
@@ -35,13 +179,13 @@
         "videoHeight": 720,
         "rect": {
           "x": 0,
-          "y": 7093.2,
+          "y": 8120.2,
           "w": 1440,
           "h": 920
         },
         "parent": {
           "x": 0,
-          "y": 7093.2,
+          "y": 8120.2,
           "w": 1440,
           "h": 920
         },
@@ -59,13 +203,13 @@
         "videoHeight": 720,
         "rect": {
           "x": 0,
-          "y": 8834.4,
+          "y": 9861.3,
           "w": 1440,
           "h": 920
         },
         "parent": {
           "x": 0,
-          "y": 8834.4,
+          "y": 9861.3,
           "w": 1440,
           "h": 920
         },
@@ -78,20 +222,15 @@
     ],
     "stage": {
       "rect": {
-        "x": 60.5,
-        "y": 2586,
-        "w": 632.3,
-        "h": 858
+        "x": 72,
+        "y": 2572.2,
+        "w": 642.6,
+        "h": 780
       },
       "grid": 0,
       "focus": 0,
-      "canvas": true,
-      "canvasRect": {
-        "x": 61.5,
-        "y": 2587,
-        "w": 630.3,
-        "h": 856
-      }
+      "canvas": false,
+      "canvasRect": null
     },
     "bodyOverflowX": "hidden",
     "docScrollWidth": 1440,

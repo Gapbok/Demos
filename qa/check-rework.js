@@ -14,7 +14,7 @@ fs.mkdirSync(OUT, { recursive: true });
   page.on('pageerror', (err) => consoleErrors.push(String(err)));
 
   await page.goto(TARGET, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await page.waitForSelector('[data-3d-loader].is-ready', { timeout: 20000 }).catch(() => {});
+  await page.waitForSelector('article.part', { timeout: 20000 });
   await page.waitForTimeout(2500);
 
   const data = await page.evaluate(() => {
@@ -39,7 +39,7 @@ fs.mkdirSync(OUT, { recursive: true });
         loadedMetadata: v.readyState >= 1
       };
     });
-    const stage = document.querySelector('.experience__stage');
+    const stage = document.querySelector('.part__media');
     const canvas = document.querySelector('[data-3d-canvas]');
     return {
       title: document.title,
@@ -70,7 +70,7 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.locator('#servicos').evaluate((el) => window.scrollTo(0, el.offsetTop));
   await page.waitForTimeout(2500);
   await page.screenshot({ path: path.join(OUT, '03-servicos-carro.png'), fullPage: false });
-  await page.locator('article.chapter').nth(2).scrollIntoViewIfNeeded();
+  await page.locator('article.part').nth(2).scrollIntoViewIfNeeded();
   await page.waitForTimeout(2500);
   await page.screenshot({ path: path.join(OUT, '05-estacao-explicada.png'), fullPage: false });
   await page.locator('#servicos').scrollIntoViewIfNeeded();

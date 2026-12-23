@@ -1,8 +1,8 @@
 {
-  "target": "http://127.0.0.1:8002/index.html?v=visual21",
-  "timestamp": "2026-12-23T02:30:15.950Z",
-  "passed": 40,
-  "total": 40,
+  "target": "http://127.0.0.1:8002/index.html?v=20261223a",
+  "timestamp": "2026-12-23T03:57:04.817Z",
+  "passed": 39,
+  "total": 39,
   "failed": 0,
   "results": [
     {
@@ -16,9 +16,9 @@
       "detail": "videos/65-sports-car-engine.mp4 | videos/4716-car-engine-repair.mp4 | videos/35540-luxury-sports-car-720.mp4"
     },
     {
-      "name": "readback — 3 vídeos com data-subject=\"car\"",
+      "name": "readback — 9 vídeos com data-subject=\"car\"",
       "pass": true,
-      "detail": "3 occurrences"
+      "detail": "9 occurrences"
     },
     {
       "name": "readback — sem moto/motorcycle no HTML",
@@ -31,52 +31,47 @@
       "detail": "clean"
     },
     {
-      "name": "readback — JS sem chão/grid e com carro fantasma em 0.22",
+      "name": "readback — 3D fora do build, sem canvas/stage/chapters",
       "pass": true,
-      "detail": "clean"
+      "detail": "3D fora do build"
     },
     {
-      "name": "readback — GLB > 1.7 MB",
+      "name": "readback — modelos 3D continuam fora do build",
       "pass": true,
-      "detail": "1770180 bytes"
+      "detail": "1770180 bytes, fora do HTML"
     },
     {
       "name": "desktop — sem erros de console/página/requisição",
       "pass": true,
-      "detail": "clean"
+      "detail": "clean (metadata GETs de vídeo tolerados)"
     },
     {
-      "name": "desktop — 3 vídeos, todos carro, esperados",
+      "name": "desktop — 9 vídeos, todos carro, esperados",
       "pass": true,
-      "detail": "65-sports-car-engine.mp4 | 4716-car-engine-repair.mp4 | 35540-luxury-sports-car-720.mp4"
+      "detail": "65-sports-car-engine.mp4 | 24193.mp4 | 15056.mp4 | 24815.mp4 | 33324.mp4 | 4716-car-engine-repair.mp4 | 65-sports-car-engine.mp4 | 4716-car-engine-repair.mp4 | 35540-luxury-sports-car-720.mp4"
     },
     {
       "name": "desktop — vídeos 1280x720 e prontos",
       "pass": true,
-      "detail": "3 videos ready"
+      "detail": "9 videos ready"
     },
     {
       "name": "desktop — vídeos encaixados exatamente no pai (object-fit cover)",
       "pass": true,
-      "detail": "3 videos fit"
+      "detail": "9 videos fit"
     },
     {
       "name": "desktop — hero tocando e sem barras pretas de layout",
       "pass": true,
-      "detail": "currentTime 5.53s"
+      "detail": "currentTime 4.82s"
     },
     {
-      "name": "desktop — estação 3D sem chão/grid/mira e com canvas",
+      "name": "desktop — sem 3D/canvas/halo e sem overflow",
       "pass": true,
-      "detail": "status=7 / 7 peças"
+      "detail": "sem 3D/overflow"
     },
     {
-      "name": "desktop — halo de foco ligado",
-      "pass": true,
-      "detail": "halo ativo"
-    },
-    {
-      "name": "desktop — canvas dentro da estação e sem overflow de página",
+      "name": "desktop — sem overflow de página",
       "pass": true,
       "detail": "docScrollWidth=1440 innerWidth=1440"
     },
@@ -126,9 +121,9 @@
       "detail": "all videos fit"
     },
     {
-      "name": "responsive 1440x1000 — estação 3D com canvas e sem grid/mira",
+      "name": "responsive 1440x1000 — sem 3D e 6 partes",
       "pass": true,
-      "detail": "stage ok"
+      "detail": "sem 3D/6 parts"
     },
     {
       "name": "responsive 1024x768 — sem overflow de página/container",
@@ -141,9 +136,9 @@
       "detail": "all videos fit"
     },
     {
-      "name": "responsive 1024x768 — estação 3D com canvas e sem grid/mira",
+      "name": "responsive 1024x768 — sem 3D e 6 partes",
       "pass": true,
-      "detail": "stage ok"
+      "detail": "sem 3D/6 parts"
     },
     {
       "name": "responsive 768x1024 — sem overflow de página/container",
@@ -156,9 +151,9 @@
       "detail": "all videos fit"
     },
     {
-      "name": "responsive 768x1024 — estação 3D com canvas e sem grid/mira",
+      "name": "responsive 768x1024 — sem 3D e 6 partes",
       "pass": true,
-      "detail": "stage ok"
+      "detail": "sem 3D/6 parts"
     },
     {
       "name": "responsive 320x720 — sem overflow de página/container",
@@ -171,14 +166,14 @@
       "detail": "all videos fit"
     },
     {
-      "name": "responsive 320x720 — estação 3D com canvas e sem grid/mira",
+      "name": "responsive 320x720 — sem 3D e 6 partes",
       "pass": true,
-      "detail": "stage ok"
+      "detail": "sem 3D/6 parts"
     },
     {
       "name": "responsive 320x720 — texto legível (>=16px)",
       "pass": true,
-      "detail": "lede 16px, body 16/16/16/16px"
+      "detail": "lede 16px, body 16/17/16/16px"
     },
     {
       "name": "reduced — vídeo do hero preparado e sem erro",
@@ -186,9 +181,9 @@
       "detail": "paused=true readyState=4"
     },
     {
-      "name": "reduced — estação 3D estática e sem grid/mira",
+      "name": "reduced — sem 3D/grid/mira",
       "pass": true,
-      "detail": "static stage ok"
+      "detail": "sem 3D"
     },
     {
       "name": "reduced — sem erros de console/página/requisição",
@@ -201,9 +196,9 @@
       "detail": "content present"
     },
     {
-      "name": "no-js — fallback de imagem da estação presente",
+      "name": "no-js — poster/vídeo da peça presente",
       "pass": true,
-      "detail": "posters/car-fallback.jpg"
+      "detail": "posters/24193.jpg"
     }
   ]
 }

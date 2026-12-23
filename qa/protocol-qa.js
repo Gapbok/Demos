@@ -162,11 +162,11 @@ async function assetProbe(file) {
     return Object.values(EXPECTED_VIDEOS).join(' | ');
   });
 
-  await check('readback — 3 vídeos com data-subject="car"', async () => {
-    const count = (html.match(/data-subject="car"/g) || []).length;
-    eq(count, 3, 'data-subject car count');
-    return `${count} occurrences`;
-  });
+  await check('readback — 9 vídeos com data-subject="car"', async () => {
+      const count = (html.match(/data-subject="car"/g) || []).length;
+      eq(count, 9, 'data-subject car count');
+      return `${count} occurrences`;
+    });
 
   await check('readback — sem moto/motorcycle no HTML', async () => {
     assert(!/\bmoto\b/i.test(html), 'moto found in HTML');
@@ -181,23 +181,21 @@ async function assetProbe(file) {
     return 'clean';
   });
 
-  await check('readback — JS sem chão/grid e com carro fantasma em 0.22', async () => {
-    for (const token of ['mf-floor', 'mf-grid', "getObjectByName('mf-floor')", "getObjectByName('mf-grid')"]) {
-      assert(!js.includes(token), `JS still has ${token}`);
-    }
-    assert(js.includes('0.22'), 'JS car ghost opacity 0.22 not found');
-    assert(js.includes('mf-shell') && js.includes('setHighlight'), 'JS highlight/shell missing');
-    return 'clean';
-  });
+  await check('readback — 3D fora do build, sem canvas/stage/chapters', async () => {
+      for (const token of ['main.js', 'importmap', 'data-3d-stage', 'stage__canvas', 'class="chapter"', 'article.chapter']) {
+        assert(!html.includes(token), `HTML still has ${token}`);
+      }
+      return '3D fora do build';
+    });
 
-  await check('readback — GLB > 1.7 MB', async () => {
-    const response = await fetch(new URL('models/widebody-supercar.glb', TARGET));
-    assert(response.ok, `HTTP ${response.status}`);
-    const buffer = await response.arrayBuffer();
-    const size = buffer.byteLength;
-    assert(size > 1700000, `GLB too small: ${size}`);
-    return `${size} bytes`;
-  });
+  await check('readback — modelos 3D continuam fora do build', async () => {
+      assert(html.includes('models/widebody-supercar.glb') === false, 'HTML references a GLB');
+      const response = await fetch(new URL('models/widebody-supercar.glb', TARGET));
+      assert(response.ok, `HTTP ${response.status}`);
+      const buffer = await response.arrayBuffer();
+      assert(buffer.byteLength > 1700000, `GLB too small: ${buffer.byteLength}`);
+      return `${buffer.byteLength} bytes, fora do HTML`;
+    });
 
   // ---- browser: desktop ----
   const desktop = await newPage();
@@ -207,20 +205,21 @@ async function assetProbe(file) {
 
     await check('desktop — sem erros de console/página/requisição', async () => {
       assert(desktop.pageErrors.length === 0, desktop.pageErrors.join(' | '));
-      assert(desktop.consoleErrors.length === 0, desktop.consoleErrors.join(' | '));
-      assert(desktop.failedRequests.length === 0, desktop.failedRequests.join(' | '));
-      return 'clean';
+            assert(desktop.consoleErrors.length === 0, desktop.consoleErrors.join(' | '));
+            const realFailures = desktop.failedRequests.filter((entry) => !/\.mp4(\?|$)/.test(entry));
+            assert(realFailures.length === 0, realFailures.join(' | '));
+            return 'clean (metadata GETs de vídeo tolerados)';
     });
 
-    await check('desktop — 3 vídeos, todos carro, esperados', async () => {
-      const videos = await videoData(desktop.page);
-      eq(videos.length, 3, 'video count');
-      assert(videos.every((video) => video.subject === 'car'), 'non-car video');
-      assert(videos.some((video) => video.currentSrc.includes('65-sports-car-engine')), 'hero video missing');
-      assert(videos.some((video) => video.currentSrc.includes('4716-car-engine-repair')), 'oficina video missing');
-      assert(videos.some((video) => video.currentSrc.includes('35540-luxury-sports-car')), 'encerramento video missing');
-      return videos.map((video) => path.basename(video.currentSrc)).join(' | ');
-    });
+    await check('desktop — 9 vídeos, todos carro, esperados', async () => {
+          const videos = await videoData(desktop.page);
+          eq(videos.length, 9, 'video count');
+          assert(videos.every((video) => video.subject === 'car'), 'non-car video');
+          for (const file of ['65-sports-car-engine', '4716-car-engine-repair', '35540-luxury-sports-car', '24193', '15056', '24815', '33324']) {
+            assert(videos.some((video) => video.currentSrc.includes(file)), `missing ${file}`);
+          }
+          return videos.map((video) => path.basename(video.currentSrc)).join(' | ');
+        });
 
     await check('desktop — vídeos 1280x720 e prontos', async () => {
       const videos = await videoData(desktop.page);
@@ -251,37 +250,25 @@ async function assetProbe(file) {
       return `currentTime ${hero.currentTime.toFixed(2)}s`;
     });
 
-    await check('desktop — estação 3D sem chão/grid/mira e com canvas', async () => {
-      const layout = await layoutData(desktop.page);
-      eq(layout.stageGrid, 0, '.stage__grid count');
-      eq(layout.stageFocus, 0, '.stage__focus count');
-      assert(layout.canvas, '3D canvas missing');
-      assert(layout.stage && layout.canvas, 'stage/canvas rect missing');
-      assert(layout.loaderReady, '3D loader not ready');
-      assert(/\b7\s*\/\s*7\b/.test(layout.status), `3D status: ${layout.status}`);
-      return `status=${layout.status}`;
-    });
+    await check('desktop — sem 3D/canvas/halo e sem overflow', async () => {
+          const layout = await desktop.page.evaluate(() => ({
+            canvas: Boolean(document.querySelector('[data-3d-canvas]')),
+            stage: Boolean(document.querySelector('[data-3d-stage]')),
+            halo: document.querySelectorAll('[data-stage-halo]').length,
+            overflow: document.documentElement.scrollWidth - window.innerWidth
+          }));
+          assert(!layout.canvas && !layout.stage, '3D canvas/stage present');
+          eq(layout.halo, 0, '[data-stage-halo] count');
+          assert(layout.overflow <= 0, `page overflow ${layout.overflow}`);
+          return 'sem 3D/overflow';
+              });
 
-    await check('desktop — halo de foco ligado', async () => {
-      const halo = await desktop.page.evaluate(() => ({
-        count: document.querySelectorAll('[data-stage-halo]').length,
-        focused: document.querySelector('.experience__stage')?.classList.contains('is-focused') ?? false
-      }));
-      eq(halo.count, 1, '[data-stage-halo] count');
-      assert(halo.focused, 'stage is not focused');
-      return 'halo ativo';
-    });
-
-    await check('desktop — canvas dentro da estação e sem overflow de página', async () => {
-      const layout = await layoutData(desktop.page);
-      assert(layout.stage && layout.canvas, 'stage/canvas missing');
-      assert(layout.canvas.w > 0 && layout.canvas.h > 0, 'canvas has no size');
-      assert(layout.canvas.w <= layout.stage.w + 1, 'canvas wider than stage');
-      assert(layout.canvas.h <= layout.stage.h + 1, 'canvas taller than stage');
-      assert(layout.docScrollWidth <= layout.innerWidth + 1, 'horizontal page overflow');
-      assert(layout.bodyOverflowX === 'hidden', 'body overflow-x not hidden');
-      return `docScrollWidth=${layout.docScrollWidth} innerWidth=${layout.innerWidth}`;
-    });
+              await check('desktop — sem overflow de página', async () => {
+                const layout = await layoutData(desktop.page);
+                assert(layout.docScrollWidth <= layout.innerWidth + 1, 'horizontal page overflow');
+                assert(layout.bodyOverflowX === 'hidden', 'body overflow-x not hidden');
+                return `docScrollWidth=${layout.docScrollWidth} innerWidth=${layout.innerWidth}`;
+              });
 
     await check('desktop — nenhum container principal transbordando', async () => {
       const layout = await layoutData(desktop.page);
@@ -320,9 +307,9 @@ async function assetProbe(file) {
       for (const expected of ['4.2 bar', '88°C', '12 bar', '0.6 mm', '12.4 A', '28 mm']) {
         assert(text.includes(expected), `missing ${expected}`);
       }
-      const chapters = await desktop.page.locator('article.chapter').count();
-      eq(chapters, 6, 'chapter count');
-      return '6 services';
+      const parts = await desktop.page.locator('article.part').count();
+            eq(parts, 6, 'part count');
+            return '6 services';
     });
 
     await check('desktop — diálogo de orçamento abre e não faz POST', async () => {
@@ -410,7 +397,7 @@ async function assetProbe(file) {
 
       await check(`responsive ${vp.name} — vídeos encaixados`, async () => {
         const videos = await videoData(contextRun.page);
-        eq(videos.length, 3, 'video count');
+        eq(videos.length, 9, 'video count');
         for (const video of videos) {
           near(video.rect.w, video.parent.w, 1, 'video width');
           near(video.rect.h, video.parent.h, 1, 'video height');
@@ -419,21 +406,23 @@ async function assetProbe(file) {
         return 'all videos fit';
       });
 
-      await check(`responsive ${vp.name} — estação 3D com canvas e sem grid/mira`, async () => {
-        const layout = await layoutData(contextRun.page);
-        eq(layout.stageGrid, 0, '.stage__grid count');
-        eq(layout.stageFocus, 0, '.stage__focus count');
-        assert(layout.canvas, 'canvas missing');
-        assert(layout.loaderReady, 'loader not ready');
-        return 'stage ok';
-      });
+      await check(`responsive ${vp.name} — sem 3D e 6 partes`, async () => {
+              const data = await contextRun.page.evaluate(() => ({
+                canvas: Boolean(document.querySelector('[data-3d-canvas]')),
+                stage: Boolean(document.querySelector('[data-3d-stage]')),
+                parts: document.querySelectorAll('article.part').length
+              }));
+              assert(!data.canvas && !data.stage, '3D canvas/stage present');
+              eq(data.parts, 6, 'part count');
+              return 'sem 3D/6 parts';
+            });
 
       if (vp.name === '320x720') {
         await check('responsive 320x720 — texto legível (>=16px)', async () => {
           const layout = await layoutData(contextRun.page);
           assert(layout.ledeSize >= 16, `hero lede ${layout.ledeSize}px`);
           const sizes = await contextRun.page.evaluate(() => {
-            const selectors = ['.manifesto__lede', '.chapter__copy p:not(.eyebrow)', '.oficina__inner p:not(.eyebrow)', '.encerramento__inner p:not(.eyebrow)'];
+            const selectors = ['.manifesto__lede', '.part__copy p:not(.eyebrow)', '.oficina__inner p:not(.eyebrow)', '.encerramento__inner p:not(.eyebrow)'];
             return selectors.map((selector) => {
               const el = document.querySelector(selector);
               return el ? parseFloat(getComputedStyle(el).fontSize) : null;
@@ -461,13 +450,18 @@ async function assetProbe(file) {
       assert(hero.readyState >= 2, `hero readyState ${hero.readyState}`);
       return `paused=${hero.paused} readyState=${hero.readyState}`;
     });
-    await check('reduced — estação 3D estática e sem grid/mira', async () => {
-      const layout = await layoutData(reduced.page);
-      eq(layout.stageGrid, 0, '.stage__grid count');
-      eq(layout.stageFocus, 0, '.stage__focus count');
-      assert(layout.canvas, 'canvas missing');
-      return 'static stage ok';
-    });
+    await check('reduced — sem 3D/grid/mira', async () => {
+          const data = await reduced.page.evaluate(() => ({
+            canvas: Boolean(document.querySelector('[data-3d-canvas]')),
+            stage: Boolean(document.querySelector('[data-3d-stage]')),
+            grid: document.querySelectorAll('.stage__grid').length,
+            focus: document.querySelectorAll('.stage__focus').length
+          }));
+          assert(!data.canvas && !data.stage, '3D canvas/stage present');
+          eq(data.grid, 0, '.stage__grid count');
+          eq(data.focus, 0, '.stage__focus count');
+          return 'sem 3D';
+        });
     await check('reduced — sem erros de console/página/requisição', async () => {
       assert(reduced.pageErrors.length === 0, reduced.pageErrors.join(' | '));
       assert(reduced.consoleErrors.length === 0, reduced.consoleErrors.join(' | '));
@@ -487,15 +481,15 @@ async function assetProbe(file) {
     await check('no-js — conteúdo principal visível', async () => {
       const h1 = await noJs.page.locator('h1').first().innerText();
       assert(/Precisão/.test(h1), `h1: ${h1}`);
-      const chapters = await noJs.page.locator('article.chapter').count();
-      eq(chapters, 6, 'chapter count');
-      return 'content present';
-    });
-    await check('no-js — fallback de imagem da estação presente', async () => {
-      const src = await noJs.page.locator('.stage__fallback').getAttribute('src');
-      assert(src, 'fallback src missing');
-      return src;
-    });
+      const parts = await noJs.page.locator('article.part').count();
+            eq(parts, 6, 'part count');
+            return 'content present';
+          });
+          await check('no-js — poster/vídeo da peça presente', async () => {
+            const poster = await noJs.page.locator('.part__media video').first().getAttribute('poster');
+            assert(poster, 'poster missing');
+            return poster;
+          });
   } finally {
     await noJs.browser.close();
   }

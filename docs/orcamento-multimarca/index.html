@@ -29,8 +29,7 @@
       .chapter,
       .chapter__copy { opacity: 1 !important; transform: none !important; }
       .stage__loader { display: none !important; }
-      .stage__fallback { display: block !important; }
-      .stage__canvas { display: none !important; }
+            .part__video { display: none !important; }
     </style>
   </noscript>
 </head>
@@ -128,129 +127,141 @@
       </div>
     </section>
 
-    <section class="experience" id="servicos" aria-labelledby="servicos-title">
-      <div class="experience__head">
-        <p class="eyebrow">Serviços / 02</p>
-        <h2 id="servicos-title">O carro, em peças.</h2>
-        <p>Seis serviços. Cada um abre a peça do seu carro que importa, com uma leitura clara e um próximo passo.</p>
-      </div>
-
-      <div class="experience__layout">
-        <div class="experience__stage" data-3d-stage>
-          <div class="stage__bg" aria-hidden="true"></div>
-          <div class="stage__canvas" data-3d-canvas></div>
-          <div class="stage__halo" data-stage-halo aria-hidden="true"></div>
-          <img class="stage__fallback" src="posters/car-fallback.jpg" alt="">
-
-          <div class="stage__loader" data-3d-loader>
-            <div class="stage__loader-inner">
-              <span class="stage__loader-kicker">Preparando o diagnóstico</span>
-              <div class="stage__loader-bar"><i data-3d-progress></i></div>
-              <span data-3d-status>0 / 7 peças</span>
-            </div>
+    <section class="parts" id="servicos" aria-labelledby="parts-title">
+          <div class="parts__head">
+            <p class="eyebrow">Serviços / 02</p>
+            <h2 id="parts-title">O carro, em peças.</h2>
+            <p>Seis serviços. Cada um abre a peça do seu carro que importa, com uma leitura clara e um próximo passo.</p>
           </div>
 
-          <div class="stage__hud">
-            <span class="stage__live"><i></i> 3D / explodida</span>
-            <span class="stage__part-index" data-stage-index>01 / 06</span>
+          <div class="parts__list">
+            <article class="part part--media-left" id="motor">
+              <div class="part__media">
+                <video class="part__video" autoplay muted loop playsinline preload="metadata" poster="posters/24193.jpg" data-video data-subject="car">
+                  <source src="videos/24193.mp4" type="video/mp4">
+                </video>
+                <div class="part__veil"></div>
+                <span class="part__badge">01 / Motor</span>
+              </div>
+              <div class="part__copy">
+                <p class="eyebrow"><span>01</span> Motor</p>
+                <h3>Força com precisão.</h3>
+                <p>Se o motor pede atenção, a leitura mostra onde — compressão, combustível ou ignição — antes de virar custo maior.</p>
+                <dl class="readout">
+                  <div><dt>Pressão de óleo</dt><dd>4.2 bar</dd></div>
+                  <div><dt>Temperatura</dt><dd>92°C</dd></div>
+                  <div><dt>Fogo</dt><dd>4/4</dd></div>
+                </dl>
+                <button class="text-link" type="button" data-quote data-service="motor">Pedir orçamento neste serviço</button>
+              </div>
+            </article>
+
+            <article class="part part--media-right" id="arrefecimento">
+              <div class="part__media">
+                <video class="part__video" autoplay muted loop playsinline preload="metadata" poster="posters/15056.jpg" data-video data-subject="car">
+                  <source src="videos/15056.mp4" type="video/mp4">
+                </video>
+                <div class="part__veil"></div>
+                <span class="part__badge">02 / Arrefecimento</span>
+              </div>
+              <div class="part__copy">
+                <p class="eyebrow"><span>02</span> Arrefecimento</p>
+                <h3>Controle térmico.</h3>
+                <p>Radiador, bomba, ventoinha e circuito. O calor é informação: a pressão e a temperatura mostram se o sistema está equilibrando ou degradando.</p>
+                <dl class="readout">
+                  <div><dt>Temperatura</dt><dd>88°C</dd></div>
+                  <div><dt>Pressão</dt><dd>1.1 bar</dd></div>
+                  <div><dt>Ventoinha</dt><dd>0 / 1</dd></div>
+                </dl>
+                <button class="text-link" type="button" data-quote data-service="arrefecimento">Pedir orçamento neste serviço</button>
+              </div>
+            </article>
+
+            <article class="part part--media-left" id="hvac">
+              <div class="part__media">
+                <video class="part__video" autoplay muted loop playsinline preload="metadata" poster="posters/24815.jpg" data-video data-subject="car">
+                  <source src="videos/24815.mp4" type="video/mp4">
+                </video>
+                <div class="part__veil"></div>
+                <span class="part__badge">03 / HVAC</span>
+              </div>
+              <div class="part__copy">
+                <p class="eyebrow"><span>03</span> Ar-condicionado</p>
+                <h3>Conforto sob medida.</h3>
+                <p>Condensador, compressor, evaporador e circuito. O ar-condicionado não é luxo: é conforto e segurança em dias de calor.</p>
+                <dl class="readout">
+                  <div><dt>Pressão fria</dt><dd>12 bar</dd></div>
+                  <div><dt>Pressão quente</dt><dd>18 bar</dd></div>
+                  <div><dt>Vazão</dt><dd>40 l/min</dd></div>
+                </dl>
+                <button class="text-link" type="button" data-quote data-service="hvac">Pedir orçamento neste serviço</button>
+              </div>
+            </article>
+
+            <article class="part part--media-right" id="suspensao">
+              <div class="part__media">
+                <video class="part__video" autoplay muted loop playsinline preload="metadata" poster="posters/33324.jpg" data-video data-subject="car">
+                  <source src="videos/33324.mp4" type="video/mp4">
+                </video>
+                <div class="part__veil"></div>
+                <span class="part__badge">04 / Suspensão</span>
+              </div>
+              <div class="part__copy">
+                <p class="eyebrow"><span>04</span> Suspensão</p>
+                <h3>Precisão em cada rolamento.</h3>
+                <p>Barras, amortecedores, buchas e direção. A suspensão conversa com o piso: a folga e o desgaste dizem muito sobre o conforto e o controle.</p>
+                <dl class="readout">
+                  <div><dt>Folga</dt><dd>0.6 mm</dd></div>
+                  <div><dt>Borracha</dt><dd>4 mm</dd></div>
+                  <div><dt>Alinhamento</dt><dd>0.0°</dd></div>
+                </dl>
+                <button class="text-link" type="button" data-quote data-service="suspensao">Pedir orçamento neste serviço</button>
+              </div>
+            </article>
+
+            <article class="part part--media-left" id="eletrica">
+              <div class="part__media">
+                <video class="part__video" autoplay muted loop playsinline preload="metadata" poster="posters/4716.jpg" data-video data-subject="car">
+                  <source src="videos/4716-car-engine-repair.mp4" type="video/mp4">
+                </video>
+                <div class="part__veil"></div>
+                <span class="part__badge">05 / Elétrica</span>
+              </div>
+              <div class="part__copy">
+                <p class="eyebrow"><span>05</span> Elétrica</p>
+                <h3>Energia com diagnóstico.</h3>
+                <p>Bateria, alternador, partida e fracionamento de carga. Fracionamento é a distribuição de energia entre os sistemas; o diagnóstico mostra onde a carga está sendo usada.</p>
+                <dl class="readout">
+                  <div><dt>Corrente</dt><dd>12.4 A</dd></div>
+                  <div><dt>Voltagem</dt><dd>14.1 V</dd></div>
+                  <div><dt>Carga</dt><dd>78%</dd></div>
+                </dl>
+                <button class="text-link" type="button" data-quote data-service="eletrica">Pedir orçamento neste serviço</button>
+              </div>
+            </article>
+
+            <article class="part part--media-right" id="freios">
+              <div class="part__media">
+                <video class="part__video" autoplay muted loop playsinline preload="metadata" poster="posters/65.jpg" data-video data-subject="car">
+                  <source src="videos/65-sports-car-engine.mp4" type="video/mp4">
+                </video>
+                <div class="part__veil"></div>
+                <span class="part__badge">06 / Freios</span>
+              </div>
+              <div class="part__copy">
+                <p class="eyebrow"><span>06</span> Freios</p>
+                <h3>Segurança que se sente.</h3>
+                <p>Disco, pastilha, fluido e ABS. Freios não são só peças: são a diferença entre parar a tempo. A segurança começa na medição, não no susto.</p>
+                <dl class="readout">
+                  <div><dt>Disco</dt><dd>28 mm</dd></div>
+                  <div><dt>Pastilha</dt><dd>3 mm</dd></div>
+                  <div><dt>ABS</dt><dd>Ativo</dd></div>
+                </dl>
+                <button class="text-link" type="button" data-quote data-service="freios">Pedir orçamento neste serviço</button>
+              </div>
+            </article>
           </div>
-
-          <div class="stage__readout" aria-live="polite">
-            <p class="stage__label" data-stage-label>Motor / performance</p>
-            <p class="stage__value" data-stage-value>4.2 bar</p>
-            <p class="stage__note" data-stage-note>Pressão de óleo · simulado</p>
-          </div>
-
-          <div class="stage__hint">A peça em foco</div>
-        </div>
-
-        <div class="chapters">
-          <article class="chapter" data-service="motor" data-label="Motor / performance" data-value="4.2 bar" data-note="Pressão de óleo · simulado">
-            <div class="chapter__copy">
-              <p class="eyebrow"><span>01</span> Motor</p>
-              <h3>Força com precisão.</h3>
-              <p>Se o motor pede atenção, a leitura mostra onde — compressão, combustível ou ignição — antes de virar custo maior.</p>
-              <dl class="readout">
-                <div><dt>Pressão de óleo</dt><dd>4.2 bar</dd></div>
-                <div><dt>Temperatura</dt><dd>92°C</dd></div>
-                <div><dt>Fogo</dt><dd>4/4</dd></div>
-              </dl>
-              <button class="text-link" type="button" data-quote data-service="motor">Pedir orçamento neste serviço</button>
-            </div>
-          </article>
-
-          <article class="chapter" data-service="arrefecimento" data-label="Arrefecimento / temperatura" data-value="88°C" data-note="Temperatura do líquido · simulado">
-            <div class="chapter__copy">
-              <p class="eyebrow"><span>02</span> Arrefecimento</p>
-              <h3>Controle térmico.</h3>
-              <p>Radiador, bomba, ventoinha e circuito. O calor é informação: a pressão e a temperatura mostram se o sistema está equilibrando ou degradando.</p>
-              <dl class="readout">
-                <div><dt>Temperatura</dt><dd>88°C</dd></div>
-                <div><dt>Pressão</dt><dd>1.1 bar</dd></div>
-                <div><dt>Ventoinha</dt><dd>0 / 1</dd></div>
-              </dl>
-              <button class="text-link" type="button" data-quote data-service="arrefecimento">Pedir orçamento neste serviço</button>
-            </div>
-          </article>
-
-          <article class="chapter" data-service="hvac" data-label="Ar-condicionado / HVAC" data-value="12 bar" data-note="Pressão fria · simulado">
-            <div class="chapter__copy">
-              <p class="eyebrow"><span>03</span> Ar-condicionado</p>
-              <h3>Conforto sob medida.</h3>
-              <p>Condensador, compressor, evaporador e circuito. O ar-condicionado não é luxo: é conforto e segurança em dias de calor.</p>
-              <dl class="readout">
-                <div><dt>Pressão fria</dt><dd>12 bar</dd></div>
-                <div><dt>Pressão quente</dt><dd>18 bar</dd></div>
-                <div><dt>Vazão</dt><dd>40 l/min</dd></div>
-              </dl>
-              <button class="text-link" type="button" data-quote data-service="hvac">Pedir orçamento neste serviço</button>
-            </div>
-          </article>
-
-          <article class="chapter" data-service="suspensao" data-label="Suspensão / direção" data-value="0.6 mm" data-note="Folga detectada · simulado">
-            <div class="chapter__copy">
-              <p class="eyebrow"><span>04</span> Suspensão</p>
-              <h3>Precisão em cada rolamento.</h3>
-              <p>Barras, amortecedores, buchas e direção. A suspensão conversa com o piso: a folga e o desgaste dizem muito sobre o conforto e o controle.</p>
-              <dl class="readout">
-                <div><dt>Folga</dt><dd>0.6 mm</dd></div>
-                <div><dt>Borracha</dt><dd>4 mm</dd></div>
-                <div><dt>Alinhamento</dt><dd>0.0°</dd></div>
-              </dl>
-              <button class="text-link" type="button" data-quote data-service="suspensao">Pedir orçamento neste serviço</button>
-            </div>
-          </article>
-
-          <article class="chapter" data-service="eletrica" data-label="Elétrica / fracionamento" data-value="12.4 A" data-note="Carga de partida · simulado">
-            <div class="chapter__copy">
-              <p class="eyebrow"><span>05</span> Elétrica</p>
-              <h3>Energia com diagnóstico.</h3>
-              <p>Bateria, alternador, partida e fracionamento de carga. Fracionamento é a distribuição de energia entre os sistemas; o diagnóstico mostra onde a carga está sendo usada.</p>
-              <dl class="readout">
-                <div><dt>Corrente</dt><dd>12.4 A</dd></div>
-                <div><dt>Voltagem</dt><dd>14.1 V</dd></div>
-                <div><dt>Carga</dt><dd>78%</dd></div>
-              </dl>
-              <button class="text-link" type="button" data-quote data-service="eletrica">Pedir orçamento neste serviço</button>
-            </div>
-          </article>
-
-          <article class="chapter" data-service="freios" data-label="Freios / segurança" data-value="28 mm" data-note="Espessura do disco · simulado">
-            <div class="chapter__copy">
-              <p class="eyebrow"><span>06</span> Freios</p>
-              <h3>Segurança que se sente.</h3>
-              <p>Disco, pastilha, fluido e ABS. Freios não são só peças: são a diferença entre parar a tempo. A segurança começa na medição, não no susto.</p>
-              <dl class="readout">
-                <div><dt>Disco</dt><dd>28 mm</dd></div>
-                <div><dt>Pastilha</dt><dd>3 mm</dd></div>
-                <div><dt>ABS</dt><dd>Ativo</dd></div>
-              </dl>
-              <button class="text-link" type="button" data-quote data-service="freios">Pedir orçamento neste serviço</button>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+        </section>
 
     <section class="oficina" id="oficina" aria-labelledby="oficina-title">
       <div class="oficina__media" aria-hidden="true">
@@ -396,15 +407,7 @@
     </div>
   </dialog>
 
-  <script src="script.js?v=20261222f" defer></script>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three/build/three.module.js",
-        "three/addons/": "./vendor/three/addons/"
-      }
-    }
-  </script>
-  <script type="module" src="main.js?v=20261222f"></script>
+  <script src="script.js?v=20261223a" defer></script>
+
 </body>
 </html>
