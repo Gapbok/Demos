@@ -242,11 +242,12 @@ const createShadedBasicMaterial = (source, color, accent) => {
          n = normalize(n + nMap * 0.35);
        }
        vec3 key = normalize(uLightDir);
-       float diff = max(dot(n, key), 0.0);
-       vec3 viewDir = normalize(cameraPosition - vMfWorldPosition);
-       float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.0);
-       vec3 col = diffuseColor.rgb * (0.42 + 0.95 * diff) + uAccent * rim * 0.38 + uEmissive * uEmissiveIntensity;
-       gl_FragColor = vec4(col, opacity);`
+              float diff = max(dot(n, key), 0.0);
+              vec3 viewDir = normalize(cameraPosition - vMfWorldPosition);
+              float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.0);
+              float edge = 1.0 - smoothstep(0.0, 0.22, dot(n, viewDir));
+              vec3 col = diffuseColor.rgb * (0.42 + 0.95 * diff) + uAccent * rim * 0.62 + uAccent * edge * 0.28 + uEmissive * uEmissiveIntensity;
+              gl_FragColor = vec4(col, opacity);`
     );
   };
   material.customProgramCacheKey = () => 'mf-basic-shaded-v1';
@@ -1012,15 +1013,20 @@ const animate = () => {
         const shell = shells.get(key);
         if (shell) shell.visible = e > 0.04;
       } else {
-        model.position.set(...config.position);
-        model.scale.setScalar(config.scale);
-        model.rotation.y = config.rotation;
-        model.updateWorldMatrix(true, true);
-        setOpacity(model, 0);
-        setHighlight(model, false, accent);
-        const shell = shells.get(key);
-        if (shell) shell.visible = false;
-      }
+              model.position.set(...config.position);
+              model.scale.setScalar(config.scale);
+              model.rotation.y = config.rotation;
+              model.updateWorldMatrix(true, true);
+              const safe = getSafeRect();
+              const safeBox = { x: safe.left, y: safe.top, w: safe.width, h: safe.height };
+              const screen = getScreenBox(getObjectBox(model), camera, stage.clientWidth, stage.clientHeight);
+              const inFrame = rectanglesOverlap(screen, safeBox);
+              model.visible = inFrame;
+              setOpacity(model, inFrame ? 0.55 : 0);
+              setHighlight(model, false, accent);
+              const shell = shells.get(key);
+              if (shell) shell.visible = false;
+            }
     });
 
   car.visible = true;
