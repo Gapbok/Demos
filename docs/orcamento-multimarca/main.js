@@ -111,6 +111,7 @@ let camera;
 let car;
 let parts = new Map();
 let shells = new Map();
+let outlines = new Map();
 let focusLight;
 let particles;
 let particleMaterial;
@@ -130,11 +131,12 @@ const cameraPosition = new THREE.Vector3();
 const setOpacity = (root, opacity) => {
   root.traverse((object) => {
     if (object.name === 'mf-shell') return;
-    if (!object.isMesh) return;
-    const materials = Array.isArray(object.material) ? object.material : [object.material];
-    materials.forEach((material) => {
-      if (!material) return;
-            const shaderOpacity = material.isShaderMaterial ? material.uniforms?.uOpacity : null;
+        if (object.name === 'mf-outline') return;
+        if (!object.isMesh) return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => {
+          if (!material) return;
+                const shaderOpacity = material.isShaderMaterial ? material.uniforms?.uOpacity : null;
             if (shaderOpacity) {
               const transparent = opacity < 0.99;
               const depthWrite = opacity > 0.45;
@@ -159,11 +161,12 @@ const setOpacity = (root, opacity) => {
 const setHighlight = (root, active, color) => {
   root.traverse((object) => {
     if (object.name === 'mf-shell') return;
-    if (!object.isMesh) return;
-    const materials = Array.isArray(object.material) ? object.material : [object.material];
-    materials.forEach((material) => {
-      if (!material) return;
-            if (material.userData?.mfUniforms?.uEmissive) {
+        if (object.name === 'mf-outline') return;
+        if (!object.isMesh) return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => {
+          if (!material) return;
+                if (material.userData?.mfUniforms?.uEmissive) {
               if (active) {
                 material.userData.mfUniforms.uEmissive.value.copy(color);
                 material.userData.mfUniforms.uEmissiveIntensity.value = 0.62;
@@ -372,13 +375,38 @@ const makeShell = (model, color) => {
   });
 
   return shell;
-};
+  };
 
-const getObjectBox = (object) => {
+  const makeOutline = (model, color) => {
+    const outline = new THREE.Group();
+    outline.name = 'mf-outline';
+    outline.visible = false;
+
+    model.traverse((object) => {
+      if (!object.isMesh) return;
+      const clone = object.clone();
+      clone.castShadow = false;
+      clone.receiveShadow = false;
+      clone.material = new THREE.MeshBasicMaterial({
+        color,
+        side: THREE.BackSide,
+        transparent: false,
+        depthWrite: false
+      });
+      const factor = 1.018;
+      clone.scale.set(clone.scale.x * factor, clone.scale.y * factor, clone.scale.z * factor);
+      outline.add(clone);
+    });
+
+    return outline;
+  };
+
+  const getObjectBox = (object) => {
   const box = new THREE.Box3();
   object.traverse((child) => {
     if (!child.isMesh || child.name === 'mf-shell') return;
-    if (!child.visible) return;
+        if (!child.isMesh || child.name === 'mf-outline') return;
+        if (!child.visible) return;
     const materials = Array.isArray(child.material) ? child.material : [child.material];
     const hiddenByOpacity = materials.some((material) => material && material.opacity === 0);
     if (hiddenByOpacity) return;
@@ -393,6 +421,21 @@ const getSafeRect = () => ({
   left: SAFE_PADDING.left,
   top: SAFE_PADDING.top
 });
+
+const getPartOpacity = (model) => {
+  const box = getObjectBox(model);
+  if (box.isEmpty()) return 0;
+  const screen = getScreenBox(box, camera, stage.clientWidth, stage.clientHeight);
+  const safe = getSafeRect();
+  const margin = 32;
+  const outside = Math.min(
+    safe.left - margin - screen.x,
+    safe.left + safe.width + margin - (screen.x + screen.w),
+    safe.top - margin - screen.y,
+    safe.top + safe.height + margin - (screen.y + screen.h)
+  );
+  return clamp((outside + margin) / (margin * 2), 0, 1);
+};
 
 const getScreenBox = (box, camera, width, height) => {
   const corners = [];
@@ -685,8 +728,11 @@ const init = async () => {
       object.material = Array.isArray(object.material) ? nextMaterials : nextMaterials[0];
     });
     const shell = makeShell(model, 0xc9fff1);
-    shells.set(key, shell);
-    model.add(shell);
+        const outline = makeOutline(model, 0x8fe3d0);
+        shells.set(key, shell);
+        outlines.set(key, outline);
+        model.add(shell);
+        model.add(outline);
     scene.add(model);
     parts.set(key, model);
   });
@@ -979,7 +1025,7 @@ const animate = () => {
       const isPrev = transitioning && index === prevIndex;
       const isNext = transitioning && index === nextIndex;
       const isActive = index === (transitioning ? nextIndex : prevIndex);
-      model.visible = isActive || isPrev || isNext;
+      model.visible = true;
 
       if (isActive) {
         model.position.set(...config.focus);
@@ -1013,20 +1059,19 @@ const animate = () => {
         const shell = shells.get(key);
         if (shell) shell.visible = e > 0.04;
       } else {
-              model.position.set(...config.position);
-              model.scale.setScalar(config.scale);
-              model.rotation.y = config.rotation;
-              model.updateWorldMatrix(true, true);
-              const safe = getSafeRect();
-              const safeBox = { x: safe.left, y: safe.top, w: safe.width, h: safe.height };
-              const screen = getScreenBox(getObjectBox(model), camera, stage.clientWidth, stage.clientHeight);
-              const inFrame = rectanglesOverlap(screen, safeBox);
-              model.visible = inFrame;
-              setOpacity(model, inFrame ? 0.55 : 0);
-              setHighlight(model, false, accent);
-              const shell = shells.get(key);
-              if (shell) shell.visible = false;
-            }
+                    model.position.set(...config.position);
+                    model.scale.setScalar(config.scale);
+                    model.rotation.y = config.rotation;
+                    model.updateWorldMatrix(true, true);
+                    const opacity = getPartOpacity(model);
+                    model.visible = opacity > 0.01;
+                    setOpacity(model, opacity);
+                    setHighlight(model, false, accent);
+                    const shell = shells.get(key);
+                    if (shell) shell.visible = opacity > 0.02;
+                    const outline = outlines.get(key);
+                    if (outline) outline.visible = opacity > 0.02;
+                  }
     });
 
   car.visible = true;
