@@ -861,17 +861,25 @@ const init = async () => {
       const index = ORDER.indexOf(service);
       if (index >= 0) activeTarget = index;
     },
-    getState: () => ({
-      activeKey: ORDER[Math.round(activeCurrent)],
-      activeIndex: Math.round(activeCurrent),
-      scrollY: window.scrollY,
-      scrollHeight: document.documentElement.scrollHeight,
-      chapters: [...document.querySelectorAll('.chapter')].map((chapter) => ({
-        service: chapter.dataset.service,
-        top: chapter.getBoundingClientRect().top + window.scrollY,
-        height: chapter.offsetHeight
-      }))
-    })
+    getState: () => {
+          const statePrev = Math.floor(activeCurrent);
+          const stateNext = Math.ceil(activeCurrent);
+          return {
+          activeKey: ORDER[Math.round(activeCurrent)],
+          activeIndex: Math.round(activeCurrent),
+          activeCurrent: Number(activeCurrent.toFixed(4)),
+          transitionT: stateNext !== statePrev ? Number((activeCurrent - statePrev).toFixed(4)) : 0,
+          cameraPosition: camera.position.toArray().map((value) => Number(value.toFixed(4))),
+          cameraTarget: cameraTarget.toArray().map((value) => Number(value.toFixed(4))),
+          scrollY: window.scrollY,
+          scrollHeight: document.documentElement.scrollHeight,
+          chapters: [...document.querySelectorAll('.chapter')].map((chapter) => ({
+            service: chapter.dataset.service,
+            top: chapter.getBoundingClientRect().top + window.scrollY,
+            height: chapter.offsetHeight
+          }))
+        };
+      },
   };
   if (loaderEl) loaderEl.classList.add('is-ready');
   progressEl.style.width = '100%';
@@ -1023,10 +1031,24 @@ const animate = () => {
   setOpacity(car, document.documentElement.dataset.theme === 'light' ? 0.38 : 0.22);
 
   const activeBox = activeModel ? getObjectBox(activeModel) : new THREE.Box3();
-  const fit = fitActiveCamera(activeBox, camera);
-  cameraTarget.copy(fit.center);
-  camera.position.lerp(fit.position, reduceMotion.matches ? 1 : 0.12);
-  camera.lookAt(cameraTarget);
+    const activeFit = fitActiveCamera(activeBox, camera);
+    let fit = activeFit;
+    if (transitioning) {
+      const prevModel = parts.get(ORDER[prevIndex]);
+      const nextModel = parts.get(ORDER[nextIndex]);
+      if (prevModel && nextModel) {
+        const prevFit = fitActiveCamera(getObjectBox(prevModel), camera);
+        const nextFit = fitActiveCamera(getObjectBox(nextModel), camera);
+        const blend = transitionT * transitionT * (3 - 2 * transitionT);
+        fit = {
+          center: prevFit.center.clone().lerp(nextFit.center, blend),
+          position: prevFit.position.clone().lerp(nextFit.position, blend)
+        };
+      }
+    }
+    cameraTarget.copy(fit.center);
+    camera.position.lerp(fit.position, reduceMotion.matches ? 1 : 0.12);
+    camera.lookAt(cameraTarget);
 
   const layout = getLayout();
   if (layout.overlap) car.visible = false;

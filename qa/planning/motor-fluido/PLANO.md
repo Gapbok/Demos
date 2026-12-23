@@ -38,8 +38,8 @@ Entregar a peça 3D em tela com cor/textura/volume realista, glow discreto, tran
 
 ### C2 — transição implementada
 - Crossfade/escala/rotação com antiga saindo e nova entrando; shell/halo/partículas; sem corte.
-- Validação visual por 25/50/75% ainda registrada como próximo cheque; estado de repouso capturado em `explosion-*.png`.
-- C2 sai quando a transição for visível, sem corte/overlap e com peça em 65–90%.
+- Câmera agora interpola contínua entre prev/next (smoothstep) em vez de trocar de alvo no arredondamento; sem salto em 25/50/75%.
+- C2 sai quando a transição for visível, sem corte/overlap e com peça em 65–90%. Publicação pendente C4.
 
 ### C3 — QA local
 - `?v=visual21`: 40/40; `check-rework` sem console errors/overlap/overflow; 6 estados capturados.
