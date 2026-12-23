@@ -38,8 +38,10 @@ Entregar a peça 3D em tela com cor/textura/volume realista, glow discreto, tran
 
 ### C2 — transição implementada
 - Crossfade/escala/rotação com antiga saindo e nova entrando; shell/halo/partículas; sem corte.
-- Câmera agora interpola contínua entre prev/next (smoothstep) em vez de trocar de alvo no arredondamento; sem salto em 25/50/75%.
-- C2 sai quando a transição for visível, sem corte/overlap e com peça em 65–90%. Publicação pendente C4.
+- Câmera interpola contínua entre prev/next (smoothstep); sem salto em 25/50/75%.
+- Peças inativas ficam visíveis (opacity 0,55) até sair do safe area; só escondem depois de saírem do quadro.
+- Contorno/detalhe: rim e edge aumentados no shader básico; mapa/normal aplicados a todas as peças.
+- Publicação pendente C4.
 
 ### C3 — QA local
 - `?v=visual21`: 40/40; `check-rework` sem console errors/overlap/overflow; 6 estados capturados.
