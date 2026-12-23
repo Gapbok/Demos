@@ -128,7 +128,7 @@
     if (stageNote) stageNote.textContent = chapter.dataset.note || '';
     if (stageIndex) stageIndex.textContent = `${String(index + 1).padStart(2, '0')} / 06`;
     if (stageLive) {
-      stageLive.innerHTML = `<i></i> ${index === 0 ? '3D / carro' : '3D / explodida'}`;
+      stageLive.innerHTML = '<i></i> 3D / explodida';
     }
 
     document.dispatchEvent(new CustomEvent('mf:active', { detail: { index } }));
@@ -140,12 +140,15 @@
   const updateActiveFromScroll = () => {
     if (!chapters.length) return;
     const reference = window.innerHeight * 0.45;
-    let next = 0;
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    let next = atBottom ? chapters.length - 1 : 0;
 
-    chapters.forEach((chapter, index) => {
-      const rect = chapter.getBoundingClientRect();
-      if (rect.top <= reference && rect.bottom >= reference) next = index;
-    });
+    if (!atBottom) {
+      chapters.forEach((chapter, index) => {
+        const rect = chapter.getBoundingClientRect();
+        if (rect.top <= reference) next = index;
+      });
+    }
 
     if (next !== activeIndex) setActiveChapter(next);
   };

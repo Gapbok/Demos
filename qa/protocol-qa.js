@@ -181,11 +181,12 @@ async function assetProbe(file) {
     return 'clean';
   });
 
-  await check('readback — JS sem chão/grid e com carro em 0.55', async () => {
+  await check('readback — JS sem chão/grid e com carro fantasma em 0.22', async () => {
     for (const token of ['mf-floor', 'mf-grid', "getObjectByName('mf-floor')", "getObjectByName('mf-grid')"]) {
       assert(!js.includes(token), `JS still has ${token}`);
     }
-    assert(js.includes('0.55'), 'JS car opacity 0.55 not found');
+    assert(js.includes('0.22'), 'JS car ghost opacity 0.22 not found');
+    assert(js.includes('mf-shell') && js.includes('setHighlight'), 'JS highlight/shell missing');
     return 'clean';
   });
 
@@ -259,6 +260,16 @@ async function assetProbe(file) {
       assert(layout.loaderReady, '3D loader not ready');
       assert(/\b7\s*\/\s*7\b/.test(layout.status), `3D status: ${layout.status}`);
       return `status=${layout.status}`;
+    });
+
+    await check('desktop — halo de foco ligado', async () => {
+      const halo = await desktop.page.evaluate(() => ({
+        count: document.querySelectorAll('[data-stage-halo]').length,
+        focused: document.querySelector('.experience__stage')?.classList.contains('is-focused') ?? false
+      }));
+      eq(halo.count, 1, '[data-stage-halo] count');
+      assert(halo.focused, 'stage is not focused');
+      return 'halo ativo';
     });
 
     await check('desktop — canvas dentro da estação e sem overflow de página', async () => {

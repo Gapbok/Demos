@@ -606,6 +606,32 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   height: 100%;
 }
 
+.stage__halo {
+  position: absolute;
+  left: var(--halo-x, 50%);
+  top: var(--halo-y, 45%);
+  width: 75vmax;
+  height: 75vmax;
+  margin: -37.5vmax 0 0 -37.5vmax;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s var(--ease);
+  background: radial-gradient(circle, rgba(201, 255, 241, .24) 0%, rgba(201, 255, 241, .1) 22%, rgba(201, 255, 241, 0) 58%);
+  mix-blend-mode: screen;
+}
+
+.experience__stage.is-focused .stage__halo { opacity: 1; }
+
+[data-theme="light"] .stage__halo {
+  background: radial-gradient(circle, rgba(11, 111, 92, .2) 0%, rgba(11, 111, 92, .07) 22%, rgba(11, 111, 92, 0) 58%);
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage__halo { transition: none; }
+}
+
 .stage__fallback {
   position: absolute;
   inset: 0;
