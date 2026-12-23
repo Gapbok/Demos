@@ -59,10 +59,51 @@ const PARTS = {
   }
 };
 
+const MATERIAL_PROFILES = {
+  motor: { metalness: 0.42, roughness: 0.42, color: 0xd8d2c4 },
+  arrefecimento: { metalness: 0.32, roughness: 0.5, color: 0xb9c6c8 },
+  hvac: { metalness: 0.48, roughness: 0.38, color: 0xc9b48f },
+  suspensao: { metalness: 0.38, roughness: 0.5, color: 0x9aa0a3 },
+  eletrica: { metalness: 0.34, roughness: 0.45, color: 0xc79a63 },
+  freios: { metalness: 0.48, roughness: 0.35, color: 0xb7bcc0 },
+  carro: { metalness: 0.2, roughness: 0.4, color: 0xe9e4d8 }
+};
+
+const SAFE_PADDING = { top: 84, right: 36, bottom: 140, left: 36 };
+const ACTIVE_FILL = 0.78;
+const CAR_DOCK = new THREE.Vector3(0, -2.35, -2);
+const CAR_DOCK_SCALE = 0.22;
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const coarsePointer = window.matchMedia('(pointer: coarse)');
 const clamp = THREE.MathUtils.clamp;
 const lerp = THREE.MathUtils.lerp;
+
+const averageTexture = (material) => {
+  const image = material?.map?.image;
+  if (!image?.width || !image?.height) return null;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0);
+    const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let n = 0;
+    for (let index = 0; index < data.length; index += 4 * 53) {
+      r += data[index];
+      g += data[index + 1];
+      b += data[index + 2];
+      n += 1;
+    }
+    return n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : null;
+  } catch {
+    return null;
+  }
+};
 
 let renderer;
 let scene;
@@ -144,6 +185,8 @@ const makeShell = (model, color) => {
   model.traverse((object) => {
     if (!object.isMesh) return;
     const clone = object.clone();
+    clone.castShadow = false;
+    clone.receiveShadow = false;
     const source = clone.material;
     if (Array.isArray(source)) {
       clone.material = source.map((material) => material ? new THREE.MeshBasicMaterial({
@@ -170,6 +213,128 @@ const makeShell = (model, color) => {
   });
 
   return shell;
+};
+
+const getObjectBox = (object) => {
+  const box = new THREE.Box3();
+  object.traverse((child) => {
+    if (!child.isMesh || child.name === 'mf-shell') return;
+    if (!child.visible) return;
+    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    const hiddenByOpacity = materials.some((material) => material && material.opacity === 0);
+    if (hiddenByOpacity) return;
+    box.expandByObject(child);
+  });
+  return box;
+};
+
+const getSafeRect = () => ({
+  width: Math.max(1, stage.clientWidth - SAFE_PADDING.left - SAFE_PADDING.right),
+  height: Math.max(1, stage.clientHeight - SAFE_PADDING.top - SAFE_PADDING.bottom),
+  left: SAFE_PADDING.left,
+  top: SAFE_PADDING.top
+});
+
+const getScreenBox = (box, camera, width, height) => {
+  const corners = [];
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z));
+    }
+  }
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  corners.forEach((corner) => {
+    const point = corner.project(camera);
+    const x = (point.x * 0.5 + 0.5) * width;
+    const y = (-point.y * 0.5 + 0.5) * height;
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  });
+
+  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+};
+
+const rectanglesOverlap = (a, b) => (
+  a.x < b.x + b.w &&
+  a.x + a.w > b.x &&
+  a.y < b.y + b.h &&
+  a.y + a.h > b.y
+);
+
+const fitActiveCamera = (box, camera) => {
+  const center = new THREE.Vector3();
+  box.getCenter(center);
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+  const safe = getSafeRect();
+  const stageW = stage.clientWidth || 1;
+  const stageH = stage.clientHeight || 1;
+  const fov = THREE.MathUtils.degToRad(camera.fov);
+  const direction = new THREE.Vector3(0, 0.28, 1).normalize();
+  const distanceHeight = (maxDim * stageH) / (2 * Math.tan(fov / 2) * ACTIVE_FILL * safe.height);
+  const distanceWidth = (maxDim * stageH) / (2 * Math.tan(fov / 2) * ACTIVE_FILL * safe.width);
+  let distance = Math.max(distanceHeight, distanceWidth) * 1.04;
+
+  for (let index = 0; index < 5; index += 1) {
+    camera.position.copy(center).addScaledVector(direction, distance);
+    camera.lookAt(center);
+    camera.updateMatrixWorld();
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+
+    const screen = getScreenBox(box, camera, stageW, stageH);
+    const ratio = Math.max(screen.w / safe.width, screen.h / safe.height);
+    if (Math.abs(ratio - ACTIVE_FILL) < 0.015) break;
+    distance *= ratio / ACTIVE_FILL;
+  }
+
+  return {
+    center,
+    position: camera.position.clone(),
+    distance
+  };
+};
+
+const getLayout = () => {
+  const activeKey = ORDER[Math.round(activeCurrent)];
+  const activeModel = parts.get(activeKey);
+  const activeBox = activeModel ? getObjectBox(activeModel) : new THREE.Box3();
+  const safe = getSafeRect();
+  const width = stage.clientWidth || 1;
+  const height = stage.clientHeight || 1;
+
+  camera.updateMatrixWorld();
+  camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+
+  const activeScreen = getScreenBox(activeBox, camera, width, height);
+  const boxes = {};
+
+  if (car.visible) {
+    const carBox = getObjectBox(car);
+    boxes.car = {
+      box: carBox,
+      screen: getScreenBox(carBox, camera, width, height)
+    };
+  }
+
+  return {
+    activeKey,
+    safe,
+    activeScreen,
+    activeBox,
+    camera: {
+      position: camera.position.toArray(),
+      target: cameraTarget.toArray()
+    },
+    boxes,
+    overlap: Boolean(boxes.car && rectanglesOverlap(activeScreen, boxes.car.screen))
+  };
 };
 
 const applyTheme = (theme) => {
@@ -235,7 +400,7 @@ const init = async () => {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   canvasHost.appendChild(renderer.domElement);
 
@@ -258,7 +423,7 @@ const init = async () => {
   const key = new THREE.DirectionalLight(0xfff1df, 4.4);
   key.name = 'mf-key';
   key.position.set(-5, 8, 7);
-  key.castShadow = true;
+  key.castShadow = false;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.camera.left = -8;
   key.shadow.camera.right = 8;
@@ -331,9 +496,13 @@ const init = async () => {
     if (!object.isMesh) return;
     object.castShadow = true;
     object.receiveShadow = true;
-    if (object.material) {
-      object.material.envMapIntensity = 1.15;
-    }
+    const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
+    const nextMaterials = sourceMaterials.map((material) => new THREE.MeshBasicMaterial({
+      color: new THREE.Color(MATERIAL_PROFILES.carro.color ?? 0xffffff),
+      map: material?.map || null,
+      side: material?.side ?? THREE.FrontSide
+    }));
+    object.material = Array.isArray(object.material) ? nextMaterials : nextMaterials[0];
   });
   scene.add(car);
 
@@ -355,10 +524,14 @@ const init = async () => {
       object.material = Array.isArray(object.material) ? object.material.map(cloneMaterial) : cloneMaterial(object.material);
       object.castShadow = true;
       object.receiveShadow = true;
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
-      materials.forEach((material) => {
-        if (material) material.envMapIntensity = 1.05;
-      });
+      const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
+      const profile = MATERIAL_PROFILES[key] || { metalness: 0.8, roughness: 0.45 };
+      const nextMaterials = sourceMaterials.map((material) => new THREE.MeshBasicMaterial({
+        color: new THREE.Color(profile.color ?? 0xffffff),
+        map: material?.map || null,
+        side: material?.side ?? THREE.FrontSide
+      }));
+      object.material = Array.isArray(object.material) ? nextMaterials : nextMaterials[0];
     });
     const shell = makeShell(model, 0xc9fff1);
     shells.set(key, shell);
@@ -368,6 +541,169 @@ const init = async () => {
   });
 
   ready = true;
+  window.__mf = {
+    getLayout,
+    canvasInfo() {
+      return [...document.querySelectorAll('canvas')].map((canvas, index) => ({
+        index,
+        width: canvas.width,
+        height: canvas.height,
+        rect: canvas.getBoundingClientRect().toJSON(),
+        visibility: getComputedStyle(canvas).visibility,
+        opacity: getComputedStyle(canvas).opacity,
+        zIndex: getComputedStyle(canvas).zIndex,
+        parent: canvas.parentElement?.className || null,
+        webgl: canvas === renderer?.domElement
+      }));
+    },
+    sceneMeshes() {
+      const out = [];
+      scene.traverse((object) => {
+        if (!object.isMesh) return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => {
+          if (!material) return;
+          out.push({
+            name: object.name,
+            visible: object.visible,
+            type: material.type,
+            color: material.color ? '#' + material.color.getHexString() : null,
+            opacity: material.opacity,
+            side: material.side,
+            map: Boolean(material.map),
+            mapAverage: averageTexture(material),
+            metalness: material.metalness,
+            roughness: material.roughness
+          });
+        });
+      });
+      return out;
+    },
+    paintActiveStandard(hex, metalness, roughness) {
+      const model = parts.get(ORDER[Math.round(activeCurrent)]);
+      if (!model) return false;
+      model.traverse((object) => {
+        if (!object.isMesh || object.name === 'mf-shell') return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        const next = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex), metalness, roughness });
+        object.material = Array.isArray(object.material) ? materials.map(() => next.clone()) : next;
+      });
+      return true;
+    },
+    paintActiveStandardEmissive(hex, intensity = 0.9) {
+      const model = parts.get(ORDER[Math.round(activeCurrent)]);
+      if (!model) return false;
+      model.traverse((object) => {
+        if (!object.isMesh || object.name === 'mf-shell') return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        const nextMaterial = () => {
+          const source = materials[0] || null;
+          const next = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(hex),
+            map: source?.map || null,
+            emissive: new THREE.Color(hex),
+            emissiveMap: source?.map || null,
+            emissiveIntensity: intensity,
+            metalness: 0.4,
+            roughness: 0.4
+          });
+          next.vertexColors = false;
+          return next;
+        };
+        object.material = Array.isArray(object.material)
+          ? materials.map(() => nextMaterial())
+          : nextMaterial();
+      });
+      return true;
+    },
+    paintActiveStandardNoVertex(hex) {
+      const model = parts.get(ORDER[Math.round(activeCurrent)]);
+      if (!model) return false;
+      model.traverse((object) => {
+        if (!object.isMesh || object.name === 'mf-shell') return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        const nextMaterial = () => {
+          const next = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex), metalness: 0.4, roughness: 0.4 });
+          next.vertexColors = false;
+          return next;
+        };
+        object.material = Array.isArray(object.material)
+          ? materials.map(() => nextMaterial())
+          : nextMaterial();
+      });
+      return true;
+    },
+    paintActiveBasicMap(hex) {
+      const model = parts.get(ORDER[Math.round(activeCurrent)]);
+      if (!model) return false;
+      model.traverse((object) => {
+        if (!object.isMesh || object.name === 'mf-shell') return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        object.material = Array.isArray(object.material)
+          ? materials.map((material) => new THREE.MeshBasicMaterial({
+            color: new THREE.Color(hex),
+            map: material?.map || null
+          }))
+          : new THREE.MeshBasicMaterial({
+            color: new THREE.Color(hex),
+            map: materials[0]?.map || null
+          });
+      });
+      return true;
+    },
+    paintActive(hex) {
+      const model = parts.get(ORDER[Math.round(activeCurrent)]);
+      if (!model) return false;
+      model.traverse((object) => {
+        if (!object.isMesh || object.name === 'mf-shell') return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        const next = new THREE.MeshBasicMaterial({ color: new THREE.Color(hex) });
+        object.material = Array.isArray(object.material) ? materials.map(() => next.clone()) : next;
+      });
+      return true;
+    },
+    activeMaterials() {
+      const model = parts.get(ORDER[Math.round(activeCurrent)]);
+      if (!model) return [];
+      const out = [];
+      model.traverse((object) => {
+        if (!object.isMesh) return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => {
+          if (!material) return;
+          out.push({
+            name: object.name,
+            color: material.color ? '#' + material.color.getHexString() : null,
+            metalness: material.metalness,
+            roughness: material.roughness,
+            map: Boolean(material.map),
+            mapAverage: averageTexture(material),
+            normalMap: Boolean(material.normalMap),
+            roughnessMap: Boolean(material.roughnessMap),
+            metalnessMap: Boolean(material.metalnessMap),
+            opacity: material.opacity,
+            visible: object.visible
+          });
+        });
+      });
+      return out;
+    },
+    show(service) {
+      const index = ORDER.indexOf(service);
+      if (index >= 0) activeTarget = index;
+    },
+    getState: () => ({
+      activeKey: ORDER[Math.round(activeCurrent)],
+      activeIndex: Math.round(activeCurrent),
+      scrollY: window.scrollY,
+      scrollHeight: document.documentElement.scrollHeight,
+      chapters: [...document.querySelectorAll('.chapter')].map((chapter) => ({
+        service: chapter.dataset.service,
+        top: chapter.getBoundingClientRect().top + window.scrollY,
+        height: chapter.offsetHeight
+      }))
+    })
+  };
   if (loaderEl) loaderEl.classList.add('is-ready');
   progressEl.style.width = '100%';
   if (statusEl) statusEl.textContent = '7 / 7 peças';
@@ -449,15 +785,8 @@ const animate = () => {
   const progress = clamp(progressCurrent, 0, 1);
   const activeIndex = Math.round(activeCurrent);
   const showActive = activeIndex >= 0;
-  const carGhost = 1;
-  const carX = lerp(0, -1.6, progress);
-  const carScale = lerp(2.1, 0.8, carGhost);
-  const carOpacity = lerp(1, document.documentElement.dataset.theme === 'light' ? 0.38 : 0.22, carGhost);
-
-  car.position.set(carX, 0.25, 0);
-  car.scale.setScalar(carScale);
-  car.rotation.y = -0.28 + Math.sin(progress * Math.PI * 1.4) * 0.055;
-  setOpacity(car, carOpacity);
+  const accent = document.documentElement.dataset.theme === 'light' ? 0x0b6f5c : 0xc9fff1;
+  const activeModel = parts.get(ORDER[activeIndex]);
 
   ORDER.forEach((key, index) => {
     const model = parts.get(key);
@@ -465,46 +794,47 @@ const animate = () => {
     if (!model) return;
 
     const isActivePart = index === activeIndex;
-    const target = isActivePart ? config.focus : config.position;
-    tempPosition.set(...target);
-    tempFocus.set(...config.position);
-
-    model.position.lerp(tempPosition, reduceMotion.matches ? 1 : 0.12);
-    model.scale.setScalar(lerp(model.scale.x, isActivePart ? 1.12 : config.scale, reduceMotion.matches ? 1 : 0.12));
+    model.visible = isActivePart;
 
     if (isActivePart) {
-      model.rotation.y = lerp(model.rotation.y, config.rotation + 0.08, reduceMotion.matches ? 1 : 0.06);
+      model.position.set(...config.focus);
+      model.scale.setScalar(1);
+      model.rotation.y = config.rotation + 0.08;
+      model.updateWorldMatrix(true, true);
+      setOpacity(model, 1);
+      setHighlight(model, true, accent);
+      const shell = shells.get(key);
+      if (shell) shell.visible = true;
     } else {
-      model.rotation.y = lerp(model.rotation.y, config.rotation, reduceMotion.matches ? 1 : 0.06);
+      model.position.set(...config.position);
+      model.scale.setScalar(config.scale);
+      model.rotation.y = config.rotation;
+      model.updateWorldMatrix(true, true);
+      setOpacity(model, 0);
+      setHighlight(model, false, accent);
+      const shell = shells.get(key);
+      if (shell) shell.visible = false;
     }
-
-    const opacity = isActivePart ? 1 : 0.08;
-    setOpacity(model, opacity);
-    setHighlight(model, isActivePart, document.documentElement.dataset.theme === 'light' ? 0x0b6f5c : 0xc9fff1);
-    const shell = shells.get(key);
-    if (shell) shell.visible = isActivePart;
   });
 
-  const activeConfig = PARTS[ORDER[activeIndex]];
-  tempFocus.set(...(showActive ? activeConfig.focus : [0, 0.38, 0]));
-  cameraTarget.lerp(tempFocus, reduceMotion.matches ? 1 : 0.075);
+  car.visible = true;
+  car.position.copy(CAR_DOCK);
+  car.scale.setScalar(CAR_DOCK_SCALE);
+  car.rotation.y = -0.28;
+  car.updateWorldMatrix(true, true);
+  setOpacity(car, document.documentElement.dataset.theme === 'light' ? 0.38 : 0.22);
 
-  const baseDistance = coarsePointer.matches ? 18 : 13;
-  const activeDistance = coarsePointer.matches ? 24 : 20.5;
-  if (showActive) {
-    cameraPosition.set(
-      activeConfig.focus[0],
-      activeConfig.focus[1] + 2.05,
-      activeConfig.focus[2] + activeDistance * 0.78
-    );
-  } else {
-    cameraPosition.set(0, 3.2, baseDistance);
-  }
-  camera.position.lerp(cameraPosition, reduceMotion.matches ? 1 : 0.08);
+  const activeBox = activeModel ? getObjectBox(activeModel) : new THREE.Box3();
+  const fit = fitActiveCamera(activeBox, camera);
+  cameraTarget.copy(fit.center);
+  camera.position.lerp(fit.position, reduceMotion.matches ? 1 : 0.12);
   camera.lookAt(cameraTarget);
 
+  const layout = getLayout();
+  if (layout.overlap) car.visible = false;
+
   if (haloEl) {
-    haloPoint.copy(tempFocus).project(camera);
+    haloPoint.copy(fit.center).project(camera);
     const x = (haloPoint.x * 0.5 + 0.5) * (stage.clientWidth || 1);
     const y = (-haloPoint.y * 0.5 + 0.5) * (stage.clientHeight || 1);
     haloEl.style.setProperty('--halo-x', `${x}px`);
@@ -513,13 +843,13 @@ const animate = () => {
   stage.classList.toggle('is-focused', showActive);
 
   if (focusLight) {
-    focusLight.position.copy(tempFocus);
-    focusLight.color.set(document.documentElement.dataset.theme === 'light' ? 0x0b6f5c : 0xc9fff1);
+    focusLight.position.copy(fit.center);
+    focusLight.color.set(accent);
     focusLight.intensity = lerp(focusLight.intensity, showActive ? 5 : 0, reduceMotion.matches ? 1 : 0.12);
   }
 
   if (particles && particleMaterial) {
-    particles.position.copy(tempFocus);
+    particles.position.copy(fit.center);
     particles.visible = showActive;
     particleMaterial.opacity = lerp(particleMaterial.opacity, showActive ? 0.5 : 0, reduceMotion.matches ? 1 : 0.12);
     if (showActive && !reduceMotion.matches) particles.rotation.y += delta * 0.12;

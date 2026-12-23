@@ -1,6 +1,6 @@
 {
-  "target": "http://127.0.0.1:8002/index.html",
-  "timestamp": "2026-12-22T22:14:27.915Z",
+  "target": "http://127.0.0.1:8002/index.html?v=visual18",
+  "timestamp": "2026-12-23T01:47:37.568Z",
   "passed": 40,
   "total": 40,
   "failed": 0,
@@ -63,7 +63,7 @@
     {
       "name": "desktop — hero tocando e sem barras pretas de layout",
       "pass": true,
-      "detail": "currentTime 3.42s"
+      "detail": "currentTime 6.79s"
     },
     {
       "name": "desktop — estação 3D sem chão/grid/mira e com canvas",

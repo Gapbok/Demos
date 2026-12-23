@@ -140,12 +140,15 @@
   const updateActiveFromScroll = () => {
     if (!chapters.length) return;
     const reference = window.innerHeight * 0.45;
-    let next = 0;
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    let next = atBottom ? chapters.length - 1 : 0;
 
-    chapters.forEach((chapter, index) => {
-      const rect = chapter.getBoundingClientRect();
-      if (rect.top <= reference && rect.bottom >= reference) next = index;
-    });
+    if (!atBottom) {
+      chapters.forEach((chapter, index) => {
+        const rect = chapter.getBoundingClientRect();
+        if (rect.top <= reference) next = index;
+      });
+    }
 
     if (next !== activeIndex) setActiveChapter(next);
   };
