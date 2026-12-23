@@ -134,13 +134,24 @@ const setOpacity = (root, opacity) => {
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     materials.forEach((material) => {
       if (!material) return;
-      const transparent = opacity < 0.99;
-      const depthWrite = opacity > 0.45;
-      if (Math.abs(material.opacity - opacity) < 0.001 && material.transparent === transparent && material.depthWrite === depthWrite) return;
-      material.transparent = transparent;
-      material.opacity = opacity;
-      material.depthWrite = depthWrite;
-      material.needsUpdate = true;
+            const shaderOpacity = material.isShaderMaterial ? material.uniforms?.uOpacity : null;
+            if (shaderOpacity) {
+              const transparent = opacity < 0.99;
+              const depthWrite = opacity > 0.45;
+              if (Math.abs(shaderOpacity.value - opacity) < 0.001 && material.transparent === transparent && material.depthWrite === depthWrite) return;
+              shaderOpacity.value = opacity;
+              material.transparent = transparent;
+              material.depthWrite = depthWrite;
+              material.needsUpdate = true;
+              return;
+            }
+            const transparent = opacity < 0.99;
+            const depthWrite = opacity > 0.45;
+            if (Math.abs(material.opacity - opacity) < 0.001 && material.transparent === transparent && material.depthWrite === depthWrite) return;
+            material.transparent = transparent;
+            material.opacity = opacity;
+            material.depthWrite = depthWrite;
+            material.needsUpdate = true;
     });
   });
 };
@@ -151,7 +162,28 @@ const setHighlight = (root, active, color) => {
     if (!object.isMesh) return;
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     materials.forEach((material) => {
-      if (!material || !material.emissive) return;
+      if (!material) return;
+            if (material.userData?.mfUniforms?.uEmissive) {
+              if (active) {
+                material.userData.mfUniforms.uEmissive.value.copy(color);
+                material.userData.mfUniforms.uEmissiveIntensity.value = 0.62;
+              } else {
+                material.userData.mfUniforms.uEmissive.value.setHex(0x000000);
+                material.userData.mfUniforms.uEmissiveIntensity.value = 0;
+              }
+              return;
+            }
+            if (material.isShaderMaterial && material.uniforms?.uEmissive) {
+        if (active) {
+          material.uniforms.uEmissive.value.copy(color);
+          material.uniforms.uEmissiveIntensity.value = 0.62;
+        } else {
+          material.uniforms.uEmissive.value.setHex(0x000000);
+          material.uniforms.uEmissiveIntensity.value = 0;
+        }
+        return;
+      }
+      if (!material.emissive) return;
       if (active) {
         material.emissive.copy(color);
         material.emissiveIntensity = 0.62;
@@ -163,8 +195,134 @@ const setHighlight = (root, active, color) => {
   });
 };
 
-const makeGlowTexture = () => {
+const createShadedBasicMaterial = (source, color, accent) => {
+  const material = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(color),
+    map: source?.map || null,
+    side: source?.side ?? THREE.FrontSide
+  });
+  const uniforms = {
+    uLightDir: { value: new THREE.Vector3(-0.45, 0.8, 0.6).normalize() },
+    uEmissive: { value: new THREE.Color(0x000000) },
+    uEmissiveIntensity: { value: 0 },
+    uAccent: { value: new THREE.Color(accent) },
+    uNormalMap: { value: source?.normalMap || null },
+    uHasNormalMap: { value: source?.normalMap ? 1 : 0 }
+  };
+  material.userData.mfUniforms = uniforms;
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = `uniform vec3 uLightDir;
+      uniform vec3 uEmissive;
+      uniform float uEmissiveIntensity;
+      uniform vec3 uAccent;
+      uniform sampler2D uNormalMap;
+      uniform float uHasNormalMap;
+      varying vec3 vMfNormal;
+      varying vec3 vMfWorldPosition;
+      ${shader.vertexShader}`;
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\n      vMfNormal = normalize(mat3(modelMatrix) * normal);\n      vMfWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;'
+    );
+    shader.fragmentShader = `uniform vec3 uLightDir;
+      uniform vec3 uEmissive;
+      uniform float uEmissiveIntensity;
+      uniform vec3 uAccent;
+      uniform sampler2D uNormalMap;
+      uniform float uHasNormalMap;
+      varying vec3 vMfNormal;
+      varying vec3 vMfWorldPosition;
+      ${shader.fragmentShader}`;
+    shader.fragmentShader = shader.fragmentShader.replace(
+      'gl_FragColor = vec4( diffuseColor.rgb, opacity );',
+      `vec3 n = normalize(vMfNormal);
+       if (uHasNormalMap > 0.5) {
+         vec3 nMap = texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0;
+         n = normalize(n + nMap * 0.35);
+       }
+       vec3 key = normalize(uLightDir);
+       float diff = max(dot(n, key), 0.0);
+       vec3 viewDir = normalize(cameraPosition - vMfWorldPosition);
+       float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.0);
+       vec3 col = diffuseColor.rgb * (0.42 + 0.95 * diff) + uAccent * rim * 0.38 + uEmissive * uEmissiveIntensity;
+       gl_FragColor = vec4(col, opacity);`
+    );
+  };
+  material.customProgramCacheKey = () => 'mf-basic-shaded-v1';
+  return material;
+};
+
+const createPartMaterial = (source, color, accent) => new THREE.ShaderMaterial({
+      uniforms: {
+        uMap: { value: source?.map || null },
+        uNormalMap: { value: source?.normalMap || null },
+        uColor: { value: new THREE.Color(color) },
+        uAccent: { value: new THREE.Color(accent) },
+        uEmissive: { value: new THREE.Color(0x000000) },
+        uEmissiveIntensity: { value: 0 },
+        uOpacity: { value: 1 },
+        uLightDir: { value: new THREE.Vector3(-0.45, 0.8, 0.6).normalize() },
+        uHasNormalMap: { value: source?.normalMap ? 1 : 0 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vWorldPosition;
+        void main() {
+          vUv = uv;
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+          vWorldPosition = worldPosition.xyz;
+          gl_Position = projectionMatrix * viewMatrix * worldPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uMap;
+        uniform sampler2D uNormalMap;
+        uniform vec3 uColor;
+        uniform vec3 uAccent;
+        uniform vec3 uEmissive;
+        uniform float uEmissiveIntensity;
+        uniform float uOpacity;
+        uniform vec3 uLightDir;
+        uniform float uHasNormalMap;
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vWorldPosition;
+        void main() {
+          vec4 tex = texture2D(uMap, vUv);
+          vec3 base = tex.rgb * uColor;
+          vec3 n = normalize(vNormal);
+          if (uHasNormalMap > 0.5) {
+            vec3 nMap = texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0;
+            n = normalize(n + nMap * 0.35);
+          }
+          vec3 key = normalize(uLightDir);
+          float diff = max(dot(n, key), 0.0);
+          vec3 viewDir = normalize(cameraPosition - vWorldPosition);
+          float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.0);
+          vec3 col = base * (0.42 + 0.95 * diff) + uAccent * rim * 0.38 + uEmissive * uEmissiveIntensity;
+          gl_FragColor = vec4(col, uOpacity);
+        }
+      `,
+      side: source?.side ?? THREE.FrontSide,
+      transparent: false,
+      depthWrite: true
+    });
+
+    const makeWhiteTexture = () => {
   const canvas = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, 1, 1);
+  return new THREE.CanvasTexture(canvas);
+};
+
+const makeGlowTexture = () => {
+      const canvas = document.createElement('canvas');
   canvas.width = 64;
   canvas.height = 64;
   const context = canvas.getContext('2d');
@@ -497,11 +655,7 @@ const init = async () => {
     object.castShadow = true;
     object.receiveShadow = true;
     const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
-    const nextMaterials = sourceMaterials.map((material) => new THREE.MeshBasicMaterial({
-      color: new THREE.Color(MATERIAL_PROFILES.carro.color ?? 0xffffff),
-      map: material?.map || null,
-      side: material?.side ?? THREE.FrontSide
-    }));
+    const nextMaterials = sourceMaterials.map((material) => createShadedBasicMaterial(material, MATERIAL_PROFILES.carro.color ?? 0xffffff, 0xc9fff1));
     object.material = Array.isArray(object.material) ? nextMaterials : nextMaterials[0];
   });
   scene.add(car);
@@ -526,11 +680,7 @@ const init = async () => {
       object.receiveShadow = true;
       const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
       const profile = MATERIAL_PROFILES[key] || { metalness: 0.8, roughness: 0.45 };
-      const nextMaterials = sourceMaterials.map((material) => new THREE.MeshBasicMaterial({
-        color: new THREE.Color(profile.color ?? 0xffffff),
-        map: material?.map || null,
-        side: material?.side ?? THREE.FrontSide
-      }));
+      const nextMaterials = sourceMaterials.map((material) => createShadedBasicMaterial(material, profile.color ?? 0xffffff, 0xc9fff1));
       object.material = Array.isArray(object.material) ? nextMaterials : nextMaterials[0];
     });
     const shell = makeShell(model, 0xc9fff1);
@@ -630,6 +780,25 @@ const init = async () => {
         object.material = Array.isArray(object.material)
           ? materials.map(() => nextMaterial())
           : nextMaterial();
+      });
+      return true;
+    },
+    paintCustom(hex, useNormal = false, solid = false) {
+      const model = parts.get(ORDER[Math.round(activeCurrent)]);
+      if (!model) return false;
+      model.traverse((object) => {
+        if (!object.isMesh || object.name === 'mf-shell') return;
+        const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
+        const next = sourceMaterials.map((material) => {
+          const map = solid ? makeWhiteTexture() : (material?.isShaderMaterial ? material.uniforms?.uMap?.value : material?.map);
+          const normalMap = useNormal && material?.isShaderMaterial ? material.uniforms?.uNormalMap?.value : null;
+          return createPartMaterial({
+            map: map || null,
+            normalMap: normalMap || null,
+            side: material?.side ?? THREE.FrontSide
+          }, hex, 0xc9fff1);
+        });
+        object.material = Array.isArray(object.material) ? next : next[0];
       });
       return true;
     },
@@ -788,34 +957,63 @@ const animate = () => {
   const accent = document.documentElement.dataset.theme === 'light' ? 0x0b6f5c : 0xc9fff1;
   const activeModel = parts.get(ORDER[activeIndex]);
 
-  ORDER.forEach((key, index) => {
-    const model = parts.get(key);
-    const config = PARTS[key];
-    if (!model) return;
+  const prevIndex = Math.floor(activeCurrent);
+    const nextIndex = Math.ceil(activeCurrent);
+    const transitionT = activeCurrent - prevIndex;
+    const transitioning = nextIndex !== prevIndex;
 
-    const isActivePart = index === activeIndex;
-    model.visible = isActivePart;
+    ORDER.forEach((key, index) => {
+      const model = parts.get(key);
+      const config = PARTS[key];
+      if (!model) return;
 
-    if (isActivePart) {
-      model.position.set(...config.focus);
-      model.scale.setScalar(1);
-      model.rotation.y = config.rotation + 0.08;
-      model.updateWorldMatrix(true, true);
-      setOpacity(model, 1);
-      setHighlight(model, true, accent);
-      const shell = shells.get(key);
-      if (shell) shell.visible = true;
-    } else {
-      model.position.set(...config.position);
-      model.scale.setScalar(config.scale);
-      model.rotation.y = config.rotation;
-      model.updateWorldMatrix(true, true);
-      setOpacity(model, 0);
-      setHighlight(model, false, accent);
-      const shell = shells.get(key);
-      if (shell) shell.visible = false;
-    }
-  });
+      const isPrev = transitioning && index === prevIndex;
+      const isNext = transitioning && index === nextIndex;
+      const isActive = index === (transitioning ? nextIndex : prevIndex);
+      model.visible = isActive || isPrev || isNext;
+
+      if (isActive) {
+        model.position.set(...config.focus);
+        model.scale.setScalar(1);
+        model.rotation.y = config.rotation + 0.08;
+        model.updateWorldMatrix(true, true);
+        setOpacity(model, 1);
+        setHighlight(model, true, accent);
+        const shell = shells.get(key);
+        if (shell) shell.visible = true;
+      } else if (isPrev) {
+        const e = transitionT * transitionT * (3 - 2 * transitionT);
+        model.position.set(...config.focus);
+        model.position.z += 0.55 * e;
+        model.scale.setScalar(1 - 0.12 * e);
+        model.rotation.y = config.rotation + 0.08 - 0.10 * e;
+        model.updateWorldMatrix(true, true);
+        setOpacity(model, 1 - e);
+        setHighlight(model, false, accent);
+        const shell = shells.get(key);
+        if (shell) shell.visible = e > 0.04;
+      } else if (isNext) {
+        const e = (1 - transitionT) * (1 - transitionT) * (3 - 2 * (1 - transitionT));
+        model.position.set(...config.focus);
+        model.position.z -= 0.35 * e;
+        model.scale.setScalar(0.9 + 0.1 * (1 - e));
+        model.rotation.y = config.rotation + 0.08 * (1 - e);
+        model.updateWorldMatrix(true, true);
+        setOpacity(model, e);
+        setHighlight(model, true, accent);
+        const shell = shells.get(key);
+        if (shell) shell.visible = e > 0.04;
+      } else {
+        model.position.set(...config.position);
+        model.scale.setScalar(config.scale);
+        model.rotation.y = config.rotation;
+        model.updateWorldMatrix(true, true);
+        setOpacity(model, 0);
+        setHighlight(model, false, accent);
+        const shell = shells.get(key);
+        if (shell) shell.visible = false;
+      }
+    });
 
   car.visible = true;
   car.position.copy(CAR_DOCK);
